@@ -1,0 +1,36 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>PVC forbidden</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+const MATS=[
+  {n:'Wood',ok:'YES',c:'#40BF4A',note:'perfect for laser'},
+  {n:'Acrylic',ok:'YES',c:'#40BF4A',note:'cuts cleanly'},
+  {n:'HDPE',ok:'YES',c:'#40BF4A',note:'food-safe plastic'},
+  {n:'Cardboard',ok:'YES',c:'#40BF4A',note:'prototype king'},
+  {n:'PVC',ok:'NEVER',c:'#E63946',note:'☠️ chlorine gas!'},
+  {n:'Vinyl',ok:'NEVER',c:'#E63946',note:'☠️ same as PVC'},
+  {n:'ABS',ok:'NEVER',c:'#E63946',note:'cyanide fumes'},
+  {n:'Leather',ok:'MAYBE',c:'#FFD700',note:'stinks badly'}
+];
+function stage(s){
+  const m = MATS[s.idx];
+  const evil = m.n==='PVC'||m.n==='Vinyl';
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="${evil?'#3A1010':'#F4E8CB'}"/>
+    <g transform="translate(270,110)">
+      <rect x="-80" y="-30" width="160" height="60" fill="${m.c}" stroke="#264653" stroke-width="3"/>
+      <text y="8" text-anchor="middle" font-size="22" font-weight="bold" fill="#FFF">${m.n}</text>
+    </g>
+    ${evil?'<g transform="translate(100,50)"><text font-size="60">☠️</text></g><g transform="translate(380,50)"><text font-size="60">☠️</text></g>':''}
+    <text x="270" y="195" text-anchor="middle" font-size="16" font-weight="bold" fill="${evil?'#FFF':m.c}">${m.ok}</text>
+    <text x="270" y="220" text-anchor="middle" font-size="13" font-weight="bold" fill="${evil?'#FFF':'#264653'}">${m.note}</text>
+    ${evil?'<text x="270" y="245" text-anchor="middle" font-size="11" fill="#FFF" font-weight="bold">NEVER laser PVC — chlorine destroys machine + lungs</text>':'<text x="270" y="245" text-anchor="middle" font-size="10" fill="#264653">can\'t ID? burn-test outside · PVC flame burns GREEN</text>'}
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'☠️ PVC IS FORBIDDEN',subtitle:'The most important viz in this gallery!',
+  vars:{verdict:{label:'⚖️ verdict',value:'?',color:'#E63946'}},
+  extras:[{kind:'slider',id:'iS',label:'Material',min:0,max:7,value:0,step:1,onInput(v,s){s.idx=v;}}],
+  lines:['Unknown plastic? Don\'t laser it yet','Burn-test corner outside','PVC flame burns GREEN','When in doubt → don\'t cut'],
+  phases:['unknown','test','color','rule'],onInit(s){s.idx=0;},onReset(s){s.idx=0;},stage,
+  run(p,s,ui){const n=['unknown','test','color','rule'].indexOf(p)+1;ui.activeLine(n);ui.setVar('verdict',MATS[s.idx].ok,{display:MATS[s.idx].ok,flash:true});}
+});
+</script></body></html>

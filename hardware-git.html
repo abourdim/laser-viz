@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Hardware git</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+const COMMITS=[
+  {v:'v1',msg:'initial design'},
+  {v:'v2',msg:'fix cable slot'},
+  {v:'v3',msg:'add fiducials'},
+  {v:'v4',msg:'🐦 Magpie added mystery hole'},
+  {v:'v5',msg:'rollback v4'},
+  {v:'v6',msg:'production candidate'},
+  {v:'v7',msg:'✅ SHIPPED · checksum d3ad1b3'}
+];
+function stage(s){
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <rect x="40" y="20" width="460" height="220" fill="#1A1B2E" stroke="#FFD700" stroke-width="2"/>
+    <text x="60" y="40" font-size="12" font-weight="bold" fill="#FFD700">🤝 commit log: chassis.dxf</text>
+    ${COMMITS.map((c,i)=>`<text x="60" y="${65+i*25}" font-size="11" fill="${i===s.idx?'#E63946':'#FFF'}" font-weight="${i===s.idx?'bold':'normal'}">${c.v}  ${c.msg}</text>`).join('')}
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🤝 Hardware Git',subtitle:'Collaborate like a real team!',
+  vars:{ver:{label:'📌 head',value:'v7',color:'#40BF4A'}},
+  extras:[{kind:'slider',id:'iS',label:'Checkout version',min:0,max:6,value:6,step:1,onInput(v,s){s.idx=v;}}],
+  lines:['Tag cut files: v1, v2, ...','Commit messages describe changes','Team pulls before cutting','Tag production cuts with date + checksum'],
+  phases:['tag','commit','pull','ship'],onInit(s){s.idx=6;},onReset(s){s.idx=6;},stage,
+  run(p,s,ui){const n=['tag','commit','pull','ship'].indexOf(p)+1;ui.activeLine(n);ui.setVar('ver',COMMITS[s.idx].v,{display:COMMITS[s.idx].v,flash:true});}
+});
+</script></body></html>

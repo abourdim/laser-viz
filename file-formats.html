@@ -1,0 +1,31 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>File formats</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+const TOOLS=[
+  {n:'Inkscape',ext:'.svg',pitfall:'stroke width lies → set to 0.001mm hairline!'},
+  {n:'Illustrator',ext:'.ai',pitfall:'export as .svg or .dxf — not native .ai'},
+  {n:'Fusion 360',ext:'.dxf',pitfall:'units sometimes wrong — always verify'},
+  {n:'LightBurn',ext:'native',pitfall:'the laser\'s native format — preview before cut'}
+];
+function stage(s){
+  const t = TOOLS[s.idx];
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(170,60)">
+      <rect width="200" height="100" fill="#FFF" stroke="#264653" stroke-width="3" rx="4"/>
+      <text x="100" y="50" text-anchor="middle" font-size="18" font-weight="bold" fill="#264653">${t.n}</text>
+      <text x="100" y="80" text-anchor="middle" font-size="12" fill="#FF6B35">${t.ext}</text>
+    </g>
+    <text x="270" y="200" text-anchor="middle" font-size="12" font-weight="bold" fill="#E63946">⚠️ ${t.pitfall}</text>
+    <text x="270" y="225" text-anchor="middle" font-size="10" fill="#264653">DXF = geometry only · SVG = WYSIWYG risk</text>
+    <text x="270" y="245" text-anchor="middle" font-size="10" fill="#264653">always preview in LightBurn before pressing go</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'💾 File Formats',subtitle:'Your Inkscape stroke width lies!',
+  vars:{tool:{label:'🖥️ tool',value:'?',color:'#FFD700'}},
+  extras:[{kind:'slider',id:'iS',label:'Tool (0-3)',min:0,max:3,value:0,step:1,onInput(v,s){s.idx=v;}}],
+  lines:['Design in vector tool','Export to .svg or .dxf','Import to LightBurn','Preview then cut'],
+  phases:['design','export','import','preview'],onInit(s){s.idx=0;},onReset(s){s.idx=0;},stage,
+  run(p,s,ui){const n=['design','export','import','preview'].indexOf(p)+1;ui.activeLine(n);ui.setVar('tool',TOOLS[s.idx].n,{display:TOOLS[s.idx].n,flash:true});}
+});
+</script></body></html>

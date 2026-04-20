@@ -1,0 +1,27 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Finger joint</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const w = s.toothW, n = s.toothN, fit = s.fit;
+  const judgment = fit < -0.15 ? 'too loose 😞' : fit > 0.15 ? 'too tight 🔒💥' : 'just right 👑';
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(60,80)">
+      ${Array.from({length:n},(_,i)=>`<rect x="${i*w*2}" y="${i%2===0?0:20}" width="${w-fit*2}" height="${40+fit*2}" fill="#B8860B" stroke="#264653" stroke-width="1.5"/>`).join('')}
+      <rect x="0" y="60" width="${n*w*2-w}" height="30" fill="#B8860B" stroke="#264653" stroke-width="2"/>
+    </g>
+    <g transform="translate(60,180)">
+      ${Array.from({length:n},(_,i)=>`<rect x="${i*w*2}" y="${i%2===0?0:20}" width="${w-fit*2}" height="${20-fit*2}" fill="#D4A574" stroke="#264653" stroke-width="1.5"/>`).join('')}
+    </g>
+    <text x="270" y="30" text-anchor="middle" font-size="13" font-weight="bold" fill="#264653">🦷 finger joint · w=${w}mm · n=${n} · fit=${fit.toFixed(2)}mm</text>
+    <text x="270" y="240" text-anchor="middle" font-size="12" font-weight="bold" fill="${Math.abs(fit)<0.15?'#40BF4A':'#E63946'}">👑 Goldilocks says: ${judgment}</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🦷 Finger Joint',subtitle:'The bread and butter — Doctor Kerf + Goldilocks live!',
+  vars:{fit:{label:'📏 fit',value:0,color:'#E63946'}},
+  extras:[{kind:'slider',id:'wS',label:'Tooth width mm',min:3,max:12,value:6,step:1,onInput(v,s){s.toothW=v;}},{kind:'slider',id:'nS',label:'Tooth count',min:3,max:8,value:5,step:1,onInput(v,s){s.toothN=v;}},{kind:'slider',id:'fS',label:'Fit × 100',min:-30,max:30,value:0,step:5,onInput(v,s){s.fit=v/100;}}],
+  lines:['Design teeth = 2.5× material thickness','Apply kerf compensation','Slot panels together','Goldilocks judges the fit'],
+  phases:['design','comp','assemble','judge'],onInit(s){s.toothW=6;s.toothN=5;s.fit=0;},onReset(s){s.toothW=6;s.toothN=5;s.fit=0;},stage,
+  run(p,s,ui){const n=['design','comp','assemble','judge'].indexOf(p)+1;ui.activeLine(n);ui.setVar('fit',s.fit,{display:s.fit.toFixed(2)+'mm',flash:true});}
+});
+</script></body></html>

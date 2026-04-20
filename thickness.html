@@ -1,0 +1,25 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Material thickness</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  // Cantilever deflection δ ∝ L³/t³
+  const L = 200;
+  const deflection = Math.min(80, 4000/(s.t*s.t*s.t) * (L/200)**3);
+  const rigid = deflection < 5;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <rect x="40" y="90" width="30" height="100" fill="#264653"/>
+    <path d="M 70 ${110 + s.t/2} Q ${170} ${110 + deflection/3 + s.t/2}, ${270} ${110 + deflection + s.t/2} L ${270} ${110 + deflection + s.t + s.t/2} Q 170 ${110 + deflection/3 + s.t + s.t/2}, 70 ${110 + s.t + s.t/2} Z" fill="#B8860B" stroke="#264653" stroke-width="2"/>
+    <g transform="translate(270,${110 + deflection + s.t/2 - 20})"><text font-size="22">🏋️</text></g>
+    <text x="270" y="240" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">t=${s.t}mm · δ=${deflection.toFixed(1)}mm · stiffness ∝ t³</text>
+    <text x="270" y="220" text-anchor="middle" font-size="11" fill="${rigid?'#40BF4A':'#E63946'}" font-weight="bold">${rigid?'✅ rigid':'⚠️ floppy — double thickness = 8× stiffer!'}</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'📏 Material Thickness',subtitle:'Thin = floppy · thick = rigid (but heavy!)',
+  vars:{t:{label:'📏 t',value:3,color:'#FFD700'},def:{label:'📐 δ',value:0,color:'#E63946'}},
+  extras:[{kind:'slider',id:'tS',label:'Thickness mm',min:1.5,max:12,value:3,step:0.5,onInput(v,s){s.t=v;}}],
+  lines:['Cantilever plate supports load','Deflection δ ∝ L³ / t³','Double thickness → 8× stiffer','Rule: t/span > 1/20 for rigidity'],
+  phases:['load','flex','cube','rule'],onInit(s){s.t=3;},onReset(s){s.t=3;},stage,
+  run(p,s,ui){const n=['load','flex','cube','rule'].indexOf(p)+1;ui.activeLine(n);const d=Math.min(80,4000/(s.t*s.t*s.t));ui.setVar('def',d,{display:d.toFixed(1)+'mm',flash:true});}
+});
+</script></body></html>

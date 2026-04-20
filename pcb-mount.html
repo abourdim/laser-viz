@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>PCB mounting</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const flex = s.laser? 0 : 4;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <rect x="100" y="${180}" width="340" height="20" fill="${s.laser?'#D4A574':'#E0A870'}" stroke="#264653" stroke-width="2"/>
+    ${[140,200,340,400].map(x=>`<rect x="${x}" y="${160-flex}" width="4" height="20" fill="#888"/>`).join('')}
+    <rect x="130" y="${130-flex/2}" width="280" height="30" fill="#40BF4A" stroke="#264653" stroke-width="2" rx="3"/>
+    ${Array.from({length:20},(_,i)=>`<circle cx="${140+i*14}" cy="${150-flex/3}" r="1.5" fill="#FFD700"/>`).join('')}
+    ${s.sock?'<g transform="translate(140,150)"><text font-size="16">🧦</text></g>':''}
+    <text x="270" y="230" text-anchor="middle" font-size="12" font-weight="bold" fill="${s.laser?'#40BF4A':'#E63946'}">${s.laser?'✅ laser-cut: stiff, PCB happy':'⚠️ 3D-printed plate: flexes, PCB stressed'}</text>
+    <text x="270" y="248" text-anchor="middle" font-size="10" fill="#264653">🧦 the Sock occupies one mounting hole again</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🔌 PCB Mounting',subtitle:'4 holes, M2.5 standoffs, stiff plate · Sock cameo!',
+  vars:{flex:{label:'📐 flex',value:0,color:'#E63946'}},
+  extras:[{kind:'toggle',id:'lT',label:'Laser-cut plate',value:false,onToggle(v,s){s.laser=v;}},{kind:'toggle',id:'sT',label:'🧦 Sock',value:false,onToggle(v,s){s.sock=v;}}],
+  lines:['Drill 4 holes in board corners','M2.5 heat-set inserts in plate','Standoffs align board','Stiff plate keeps PCB flat'],
+  phases:['drill','insert','stack','flat'],onInit(s){s.laser=false;s.sock=false;},onReset(s){s.laser=false;s.sock=false;},stage,
+  run(p,s,ui){const n=['drill','insert','stack','flat'].indexOf(p)+1;ui.activeLine(n);ui.setVar('flex',s.laser?0:4,{display:s.laser?'0mm':'4mm',flash:true});}
+});
+</script></body></html>

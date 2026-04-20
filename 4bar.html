@@ -1,0 +1,33 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>4-bar linkage</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const a = s.angle;
+  const L = s.armL, offset = 80;
+  const x1 = 150 + Math.cos(a*Math.PI/180)*L;
+  const y1 = 180 - Math.sin(a*Math.PI/180)*L;
+  const x2 = 150 + offset + Math.cos(a*Math.PI/180)*L;
+  const y2 = 180 - Math.sin(a*Math.PI/180)*L;
+  const ratio = s.ratio;
+  const tiltX2 = 150 + offset + Math.cos(a*Math.PI/180)*L*ratio;
+  const tiltY2 = 180 - Math.sin(a*Math.PI/180)*L*ratio;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <circle cx="150" cy="180" r="6" fill="#264653"/>
+    <circle cx="${150+offset}" cy="180" r="6" fill="#264653"/>
+    <line x1="150" y1="180" x2="${x1}" y2="${y1}" stroke="#E63946" stroke-width="5"/>
+    <line x1="${150+offset}" y1="180" x2="${ratio===1?x2:tiltX2}" y2="${ratio===1?y2:tiltY2}" stroke="#E63946" stroke-width="5"/>
+    <line x1="${x1}" y1="${y1}" x2="${ratio===1?x2:tiltX2}" y2="${ratio===1?y2:tiltY2}" stroke="#264653" stroke-width="6"/>
+    <circle cx="${x1}" cy="${y1}" r="5" fill="#FFD700"/>
+    <circle cx="${ratio===1?x2:tiltX2}" cy="${ratio===1?y2:tiltY2}" r="5" fill="#FFD700"/>
+    <text x="270" y="240" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">🦿 4-bar parallel · ratio=${ratio} · ${ratio===1?'✅ stays horizontal':'tilts'}</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🦿 4-Bar Linkage',subtitle:'Scissor lift / elevator / desk arm!',
+  vars:{angle:{label:'📐 θ',value:0,color:'#FFD700'}},
+  extras:[{kind:'slider',id:'aS',label:'Arm angle°',min:-60,max:60,value:30,step:5,onInput(v,s){s.angle=v;}},{kind:'slider',id:'rS',label:'Arm ratio × 10',min:7,max:13,value:10,step:1,onInput(v,s){s.ratio=v/10;}}],
+  lines:['Two parallel arms','Two pivots','End-effector stays level (parallelogram!)','Non-parallel ratio → tilts'],
+  phases:['arms','pivots','parallel','tilt'],onInit(s){s.angle=30;s.ratio=1;s.armL=60;},onReset(s){s.angle=30;s.ratio=1;},stage,
+  run(p,s,ui){const n=['arms','pivots','parallel','tilt'].indexOf(p)+1;ui.activeLine(n);ui.setVar('angle',s.angle,{display:s.angle+'°',flash:true});}
+});
+</script></body></html>

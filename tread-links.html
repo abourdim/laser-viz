@@ -1,0 +1,27 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Tread links</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const links = s.n;
+  const pitch = 25.4;
+  const total = links * pitch;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(60,80)">
+      ${Array.from({length:Math.min(links,20)},(_,i)=>`<rect x="${i*20}" y="0" width="18" height="40" fill="${i%2?'#B8860B':'#D4A574'}" stroke="#264653" stroke-width="1"/><circle cx="${i*20+9}" cy="50" r="3" fill="#264653"/>`).join('')}
+      <rect x="${Math.min(links,20)*20+10}" y="15" width="80" height="10" fill="#666"/>
+      <text x="${Math.min(links,20)*20+50}" y="40" font-size="10" fill="#264653">cleats + hinge pin</text>
+    </g>
+    <text x="270" y="200" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">${links} links × 25.4mm pitch = ${total}mm track</text>
+    <text x="270" y="225" text-anchor="middle" font-size="11" fill="#264653">🐫 #25 chain pitch — industry standard · don\'t invent pitches!</text>
+    <text x="270" y="245" text-anchor="middle" font-size="10" fill="#E63946">hot-gluing cleats = sad face 😞</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🐫 Tank Tread Links',subtitle:'The FTC track problem · standard #25 pitch',
+  vars:{len:{label:'📏 length',value:0,color:'#FFD700'}},
+  extras:[{kind:'slider',id:'nS',label:'Links',min:8,max:60,value:20,step:2,onInput(v,s){s.n=v;}}],
+  lines:['Each link has hinge holes','Cleats add grip on ground','Pin links together','Match sprocket: #25 pitch = 25.4mm'],
+  phases:['link','cleat','pin','match'],onInit(s){s.n=20;},onReset(s){s.n=20;},stage,
+  run(p,s,ui){const n=['link','cleat','pin','match'].indexOf(p)+1;ui.activeLine(n);const L=s.n*25.4;ui.setVar('len',L,{display:L+'mm',flash:true});}
+});
+</script></body></html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Roomba clone</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const D = s.diameter;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <circle cx="270" cy="130" r="${D/2}" fill="#D4A574" stroke="#264653" stroke-width="2"/>
+    <circle cx="${270-D/4}" cy="${130+D/6}" r="8" fill="#264653"/>
+    <circle cx="${270+D/4}" cy="${130+D/6}" r="8" fill="#264653"/>
+    <circle cx="270" cy="${130-D/3}" r="${D/12}" fill="#E63946"/>
+    <rect x="${260}" y="${130-D/2+5}" width="20" height="8" fill="#264653"/>
+    <text x="270" y="230" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">🧹 Roomba clone · Ø${D}mm · ${D<250?'maneuvers tight':D>300?'efficient but hits chairs':'balanced'}</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🧹 Roomba Clone',subtitle:'Round chassis with cliff sensors!',
+  vars:{d:{label:'📐 Ø',value:0,color:'#FFD700'}},
+  extras:[{kind:'slider',id:'dS',label:'Diameter mm',min:200,max:350,value:280,step:10,onInput(v,s){s.diameter=v;}}],
+  lines:['Round base plate','2 wheels + 1 caster','Brush motor + bumper','3 cliff sensor cutouts'],
+  phases:['base','drive','brush','sensors'],onInit(s){s.diameter=280;},onReset(s){s.diameter=280;},stage,
+  run(p,s,ui){const n=['base','drive','brush','sensors'].indexOf(p)+1;ui.activeLine(n);ui.setVar('d',s.diameter,{display:s.diameter+'mm',flash:true});}
+});
+</script></body></html>

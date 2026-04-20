@@ -1,0 +1,30 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Tower + deck</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const h = s.height;
+  const tipRisk = Math.min(100, (h-100) * 0.5);
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <rect x="200" y="230" width="140" height="10" fill="#D4A574"/>
+    <text x="210" y="244" font-size="10" font-weight="bold" fill="#264653">base deck</text>
+    <rect x="250" y="${240-h}" width="40" height="${h}" fill="#B8860B"/>
+    <rect x="200" y="${240-h-10}" width="140" height="10" fill="#D4A574"/>
+    <text x="210" y="${240-h-14}" font-size="10" font-weight="bold" fill="#264653">top deck</text>
+    <text x="${s.lowBat?245:245}" y="${s.lowBat?228:${240-h-25}}" font-size="12">${s.lowBat?'🔋':'🔋'}</text>
+    <text x="315" y="${240-h+15}" font-size="12">⚙️</text>
+    <g transform="translate(20,30)">
+      <text font-size="11" font-weight="bold" fill="#264653">height: ${h}mm</text>
+      <text y="18" font-size="11" font-weight="bold" fill="${tipRisk>50?'#E63946':'#40BF4A'}">tip-over risk: ${tipRisk.toFixed(0)}%</text>
+      <text y="36" font-size="10" fill="${s.lowBat?'#40BF4A':'#E63946'}">${s.lowBat?'✅ battery low = CoG low = stable':'⚠️ battery high = CoG high = unstable'}</text>
+    </g>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🏗️ Tower + Deck',subtitle:'Picker robot archetype · battery at bottom!',
+  vars:{tipRisk:{label:'⚠️ risk',value:0,color:'#E63946'}},
+  extras:[{kind:'slider',id:'hS',label:'Tower height mm',min:80,max:250,value:150,step:10,onInput(v,s){s.height=v;}},{kind:'toggle',id:'bT',label:'🔋 Battery bottom',value:false,onToggle(v,s){s.lowBat=v;}}],
+  lines:['Base deck + tower + top deck','Higher tower → higher CoG','High CoG = tip-over risk','Always battery at bottom!'],
+  phases:['build','cog','risk','rule'],onInit(s){s.height=150;s.lowBat=false;},onReset(s){s.height=150;s.lowBat=false;},stage,
+  run(p,s,ui){const n=['build','cog','risk','rule'].indexOf(p)+1;ui.activeLine(n);const r=Math.min(100,(s.height-100)*0.5);ui.setVar('tipRisk',r,{display:r.toFixed(0)+'%',flash:true});}
+});
+</script></body></html>

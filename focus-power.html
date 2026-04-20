@@ -1,0 +1,26 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Focus & power</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const thick = 3;
+  const stalled = s.power < 40;
+  const scorched = s.power > 85;
+  const defocused = Math.abs(s.focus - thick/2) > 2;
+  const clean = !stalled && !scorched && !defocused;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <rect x="60" y="130" width="420" height="${thick*20}" fill="#B8860B" stroke="#264653" stroke-width="2"/>
+    <g transform="translate(270,${120-s.focus*8})"><rect x="-2" y="0" width="4" height="${stalled?20:40}" fill="#FF6B35"/><text y="-5" text-anchor="middle" font-size="10" font-weight="bold" fill="#FF6B35">${s.focus.toFixed(1)}mm</text></g>
+    <rect x="60" y="${130+thick*20-5}" width="420" height="10" fill="${stalled?'#B8860B':scorched?'#2B2B2B':'#F4E8CB'}"/>
+    <text x="270" y="230" text-anchor="middle" font-size="12" font-weight="bold" fill="${clean?'#40BF4A':'#E63946'}">${clean?'✅ clean cut through':stalled?'⚠️ stalled mid-material':scorched?'⚠️ scorched edge':'⚠️ defocused'}</text>
+    <text x="270" y="248" text-anchor="middle" font-size="10" fill="#264653">🔥 focus = half-thickness into material · power 50-75% for 3mm ply</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🔥 Focus & Power',subtitle:'The #1 beginner gotcha!',
+  vars:{result:{label:'🎯 result',value:'?',color:'#40BF4A'}},
+  extras:[{kind:'slider',id:'fS',label:'Focus mm',min:0,max:6,value:1.5,step:0.5,onInput(v,s){s.focus=v;}},{kind:'slider',id:'pS',label:'Power %',min:10,max:100,value:60,step:5,onInput(v,s){s.power=v;}}],
+  lines:['Focus = beam waist position','Too high: stalls in material','Too low: scorches top','Correct: half-thickness in'],
+  phases:['focus','power','cut','check'],onInit(s){s.focus=1.5;s.power=60;},onReset(s){s.focus=1.5;s.power=60;},stage,
+  run(p,s,ui){const n=['focus','power','cut','check'].indexOf(p)+1;ui.activeLine(n);const clean=s.power>=40&&s.power<=85&&Math.abs(s.focus-1.5)<2;ui.setVar('result',clean?'clean':'bad',{display:clean?'clean':'bad',flash:true});}
+});
+</script></body></html>

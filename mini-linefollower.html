@@ -1,0 +1,25 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Line-follower build</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const sp = s.spacing;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <rect x="180" y="80" width="180" height="100" fill="#D4A574" stroke="#264653" stroke-width="2"/>
+    <rect x="180" y="70" width="180" height="15" fill="#666"/>
+    <circle cx="${270-sp/2}" cy="200" r="10" fill="#264653" stroke="#FFD700" stroke-width="2"/>
+    <circle cx="${270+sp/2}" cy="200" r="10" fill="#264653" stroke="#FFD700" stroke-width="2"/>
+    <rect x="220" y="110" width="100" height="30" fill="#40BF4A"/>
+    <text x="270" y="128" text-anchor="middle" font-size="10" font-weight="bold" fill="#FFF">micro:bit</text>
+    <text x="270" y="230" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">🚗 line-follower · IR spacing ${sp}mm · ${sp<25?'tight track':sp>35?'wide track':'standard'}</text>
+    <text x="270" y="248" text-anchor="middle" font-size="10" fill="#264653">🧙 tune spacing per track — the Calibrated One knows</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🚗 Line-Follower Build',subtitle:'Compact 2WD with IR bracket!',
+  vars:{spacing:{label:'📏 IR',value:0,color:'#FFD700'}},
+  extras:[{kind:'slider',id:'sS',label:'IR sensor spacing mm',min:15,max:45,value:25,step:5,onInput(v,s){s.spacing=v;}}],
+  lines:['Chassis same as 2WD rover','Front bracket holds 2 IR sensors','Sensors read line vs carpet','Spacing tunes curve radius'],
+  phases:['chassis','bracket','sense','tune'],onInit(s){s.spacing=25;},onReset(s){s.spacing=25;},stage,
+  run(p,s,ui){const n=['chassis','bracket','sense','tune'].indexOf(p)+1;ui.activeLine(n);ui.setVar('spacing',s.spacing,{display:s.spacing+'mm',flash:true});}
+});
+</script></body></html>

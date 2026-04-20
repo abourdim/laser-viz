@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Cable management</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const tight = s.bendR < 5;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <rect x="60" y="80" width="420" height="110" fill="#D4A574" stroke="#264653" stroke-width="2"/>
+    ${[100,200,300,400].map(x=>`<line x1="${x}" y1="75" x2="${x}" y2="95" stroke="#264653" stroke-width="2"/>`).join('')}
+    <path d="M 80 130 Q 100 ${130-s.bendR*3}, 120 130 Q 150 ${130-s.bendR*3}, 180 130 Q 220 ${130-s.bendR*3}, 260 130" fill="none" stroke="${tight?'#E63946':'#40BF4A'}" stroke-width="4"/>
+    <g transform="translate(460,130)"><text font-size="18">⚡</text><text y="30" text-anchor="middle" font-size="10" font-weight="bold" fill="#E63946">motor heat</text></g>
+    ${s.sock?'<g transform="translate(250,100)"><text font-size="16">🧦</text></g>':''}
+    <text x="270" y="230" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">bend radius ${s.bendR}× cable OD · ${tight?'⚠️ fatigue fail':'✅ OK'}</text>
+    <text x="270" y="248" text-anchor="middle" font-size="10" fill="#264653">pro: 5× cable OD min · avoid motor heat · service loops save thumbs</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🔗 Cable Loom',subtitle:'Bend radius matters!',
+  vars:{bendR:{label:'📐 bend×',value:5,color:'#FFD700'}},
+  extras:[{kind:'slider',id:'bS',label:'Bend radius × cable OD',min:1,max:15,value:5,step:1,onInput(v,s){s.bendR=v;}},{kind:'toggle',id:'sT',label:'🧦 Sock',value:false,onToggle(v,s){s.sock=v;}}],
+  lines:['Panel with zip-tie slots','Route away from heat','Min bend = 5× cable OD','Service loops for maintenance'],
+  phases:['route','heat','radius','loop'],onInit(s){s.bendR=5;s.sock=false;},onReset(s){s.bendR=5;s.sock=false;},stage,
+  run(p,s,ui){const n=['route','heat','radius','loop'].indexOf(p)+1;ui.activeLine(n);ui.setVar('bendR',s.bendR,{display:s.bendR+'×',flash:true});}
+});
+</script></body></html>

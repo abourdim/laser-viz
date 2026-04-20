@@ -1,0 +1,27 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Mortise & tenon</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(100,100)">
+      <rect width="120" height="60" fill="#B8860B" stroke="#264653" stroke-width="2"/>
+      <rect x="120" y="15" width="60" height="30" fill="#B8860B" stroke="#264653" stroke-width="2"/>
+    </g>
+    <g transform="translate(280,85)">
+      <rect width="140" height="90" fill="#D4A574" stroke="#264653" stroke-width="2"/>
+      <rect x="20" y="30" width="60" height="30" fill="#F4E8CB" stroke="#264653" stroke-width="1.5"/>
+    </g>
+    ${s.pin?`<circle cx="330" cy="140" r="5" fill="#E63946" stroke="#264653" stroke-width="1"/>`:''}
+    <text x="270" y="220" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">⚓ tongue + slot · ${s.pin?'📌 pegged = ancient Chinese carpentry':'no pin = wiggles'}</text>
+    <text x="270" y="240" text-anchor="middle" font-size="10" fill="#264653">pro: draw-bore pin hole offset 0.3mm → pulls joint closed</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'⚓ Mortise & Tenon',subtitle:'Ancient Chinese carpentry!',
+  vars:{rigid:{label:'🔒 rigid',value:'no',color:'#40BF4A'}},
+  extras:[{kind:'toggle',id:'pT',label:'📌 Add cross-pin',value:false,onToggle(v,s){s.pin=v;}}],
+  lines:['Tenon (tongue) on one part','Mortise (slot) on the other','Insert tenon into mortise','Add pin → permanent joint'],
+  phases:['tenon','mortise','insert','pin'],onInit(s){s.pin=false;},onReset(s){s.pin=false;},stage,
+  run(p,s,ui){const n=['tenon','mortise','insert','pin'].indexOf(p)+1;ui.activeLine(n);ui.setVar('rigid',s.pin?'YES':'no',{display:s.pin?'YES':'no',flash:true});}
+});
+</script></body></html>

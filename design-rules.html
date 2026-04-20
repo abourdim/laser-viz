@@ -1,0 +1,31 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Design rules</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+const RULES=[
+  'Don\'t cross cut paths',
+  'Keep bolts accessible (no blind alleys)',
+  'Hide wire exits inside joints',
+  'Mark part numbers in the cut',
+  'Use distinct left/right parts',
+  'Avoid parts that install backwards',
+  'Add fiducial marks for orientation',
+  'Design for 2-hand assembly',
+  'No special tooling required',
+  'Last bolt should install easiest'
+];
+function stage(s){
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <rect x="30" y="20" width="480" height="220" fill="#FFF" stroke="#264653" stroke-width="2"/>
+    <text x="50" y="50" font-size="14" font-weight="bold" fill="#264653">📐 10 Commandments of Laser Design</text>
+    ${RULES.slice(s.idx, s.idx+5).map((r,i)=>`<text x="50" y="${80+i*30}" font-size="11" fill="#264653">${s.idx+i+1}. ${r}</text>`).join('')}
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'📐 Design-for-Assembly Rules',subtitle:'10 commandments!',
+  vars:{rule:{label:'📜 rule',value:1,color:'#FF6B35'}},
+  extras:[{kind:'slider',id:'iS',label:'Starting rule',min:0,max:5,value:0,step:1,onInput(v,s){s.idx=v;}}],
+  lines:['Respect paths + access','Design for assembly not just cut','Mark orientation','Test build in cardboard first'],
+  phases:['paths','access','mark','prototype'],onInit(s){s.idx=0;},onReset(s){s.idx=0;},stage,
+  run(p,s,ui){const n=['paths','access','mark','prototype'].indexOf(p)+1;ui.activeLine(n);ui.setVar('rule',s.idx+1,{flash:true});}
+});
+</script></body></html>

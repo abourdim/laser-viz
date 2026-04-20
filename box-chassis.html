@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Box chassis</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const sag = s.ribs==='none'?30:s.ribs==='cross'?8:2;
+  const weight = s.ribs==='none'?100:s.ribs==='cross'?115:130;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(120,${70+sag/3})">
+      <path d="M 0 0 L 300 0 L 360 -40 L 60 -40 Z" fill="#D4A574" stroke="#264653" stroke-width="2"/>
+      <path d="M 300 0 L 300 100 L 360 60 L 360 -40" fill="#B8860B" stroke="#264653" stroke-width="2"/>
+      <path d="M 0 0 L 0 100 L 300 100 L 300 0" fill="#C99B63" stroke="#264653" stroke-width="2"/>
+      ${s.ribs==='cross'?'<line x1="0" y1="0" x2="300" y2="100" stroke="#264653" stroke-width="1"/><line x1="300" y1="0" x2="0" y2="100" stroke="#264653" stroke-width="1"/>':''}
+      ${s.ribs==='honeycomb'?Array.from({length:6},(_,i)=>`<polygon points="${40+i*40},30 ${60+i*40},20 ${80+i*40},30 ${80+i*40},70 ${60+i*40},80 ${40+i*40},70" fill="none" stroke="#264653" stroke-width="1"/>`).join(''):''}
+    </g>
+    <g transform="translate(280,${70+sag/3})"><text font-size="22">🏋️</text></g>
+    <text x="270" y="230" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">ribs: ${s.ribs} · sag=${sag}mm · weight=${weight}% base</text>
+    <text x="270" y="248" text-anchor="middle" font-size="10" fill="#264653">honeycomb = 95% less sag, +30% weight · Pareto curve visible</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'📦 Box Chassis',subtitle:'Rigidity 101 · ribs vs weight tradeoff',
+  vars:{sag:{label:'📐 sag',value:0,color:'#E63946'}},
+  extras:[{kind:'slider',id:'rS',label:'Ribs (0=none 1=cross 2=honeycomb)',min:0,max:2,value:0,step:1,onInput(v,s){s.ribs=['none','cross','honeycomb'][v];}}],
+  lines:['5 finger-jointed panels','Drop virtual weight on top','Measure deflection','Add ribs → stiffer but heavier'],
+  phases:['build','load','measure','rib'],onInit(s){s.ribs='none';},onReset(s){s.ribs='none';},stage,
+  run(p,s,ui){const n=['build','load','measure','rib'].indexOf(p)+1;ui.activeLine(n);const sag=s.ribs==='none'?30:s.ribs==='cross'?8:2;ui.setVar('sag',sag,{display:sag+'mm',flash:true});}
+});
+</script></body></html>

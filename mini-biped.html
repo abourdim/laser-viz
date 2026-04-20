@@ -1,0 +1,27 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Biped build</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const falls = s.falls;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <rect x="240" y="60" width="60" height="40" fill="#264653"/>
+    <circle cx="255" cy="75" r="3" fill="#FFD700"/>
+    <circle cx="285" cy="75" r="3" fill="#FFD700"/>
+    <rect x="230" y="100" width="80" height="40" fill="#E63946"/>
+    <rect x="235" y="140" width="20" height="60" fill="#B8860B"/>
+    <rect x="285" y="140" width="20" height="60" fill="#B8860B"/>
+    <rect x="230" y="${falls?170:200}" width="30" height="10" fill="#B8860B" transform="rotate(${falls?15:0} 245 205)"/>
+    <rect x="280" y="${falls?200:200}" width="30" height="10" fill="#B8860B"/>
+    <text x="270" y="235" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">🤖 12-servo biped · tuning complexity: 99%</text>
+    <text x="270" y="250" text-anchor="middle" font-size="10" fill="${falls>0?'#E63946':'#264653'}">fall count: ${falls} — bipedal walking is PhD territory 🎓</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🤖 Bipedal Mini-Humanoid',subtitle:'12 servos · complexity maxed!',
+  vars:{falls:{label:'💥 falls',value:0,color:'#E63946'}},
+  extras:[{kind:'toggle',id:'fT',label:'Walk attempt',value:false,onToggle(v,s){s.falls+=v?1:0;}}],
+  lines:['Torso with battery + board','12 servos: 6 per leg','Laser-cut linkage plates','Expect to fall a lot'],
+  phases:['torso','servos','plates','fall'],onInit(s){s.falls=0;},onReset(s){s.falls=0;},stage,
+  run(p,s,ui){const n=['torso','servos','plates','fall'].indexOf(p)+1;ui.activeLine(n);ui.setVar('falls',s.falls,{flash:true});}
+});
+</script></body></html>

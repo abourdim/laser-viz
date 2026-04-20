@@ -1,0 +1,22 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Chain vs belt</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const chain = s.mode==='chain';
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <circle cx="150" cy="130" r="40" fill="#264653"/>
+    <circle cx="390" cy="130" r="40" fill="#264653"/>
+    ${chain?Array.from({length:20},(_,i)=>{const t=i/20;const x=150+(390-150)*t;return `<rect x="${x-4}" y="84" width="8" height="8" fill="#888" stroke="#264653" stroke-width="0.5"/><rect x="${x-4}" y="168" width="8" height="8" fill="#888" stroke="#264653" stroke-width="0.5"/>`;}).join(''):'<rect x="150" y="84" width="240" height="6" fill="#2B2B2B"/><rect x="150" y="170" width="240" height="6" fill="#2B2B2B"/>'}
+    <text x="270" y="230" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">${chain?'⛓️ chain: durable, noisy, needs oil':'〰️ belt: quiet, precise, tension-sensitive'}</text>
+    <text x="270" y="248" text-anchor="middle" font-size="10" fill="#264653">GT2 belt = 3D printer · #25 chain = robots · center-dist = 30× pitch</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'⛓️ Chain vs Belt',subtitle:'Durability vs quiet!',
+  vars:{mode:{label:'🔧 mode',value:'chain',color:'#FFD700'}},
+  extras:[{kind:'toggle',id:'mT',label:'Use belt',value:false,onToggle(v,s){s.mode=v?'belt':'chain';}}],
+  lines:['Chain: steel links, pitched (#25 = 25.4mm)','Belt: rubber+fiber, toothed (GT2 = 2mm)','Chain: durable + noisy + oily','Belt: quiet + precise + snaps'],
+  phases:['chain','belt','noise','maintain'],onInit(s){s.mode='chain';},onReset(s){s.mode='chain';},stage,
+  run(p,s,ui){const n=['chain','belt','noise','maintain'].indexOf(p)+1;ui.activeLine(n);ui.setVar('mode',s.mode,{display:s.mode,flash:true});}
+});
+</script></body></html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Nut capture</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+const STRATS=[
+  {n:'hex pocket',rating:'👑 just right',color:'#40BF4A'},
+  {n:'rect slot',rating:'😐 sloppy',color:'#FFD700'},
+  {n:'friction channel',rating:'🏆 brilliant',color:'#FF6B35'},
+  {n:'retaining ring',rating:'🔧 removable',color:'#457B9D'}
+];
+function stage(s){
+  const st = STRATS[s.idx];
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <rect x="80" y="80" width="380" height="100" fill="#B8860B" stroke="#264653" stroke-width="2"/>
+    <g transform="translate(270,130)">
+      ${s.idx===0?'<polygon points="-18,-10 -10,-18 10,-18 18,-10 18,10 10,18 -10,18 -18,10" fill="#F4E8CB" stroke="#264653" stroke-width="2"/><polygon points="-14,-7 -7,-14 7,-14 14,-7 14,7 7,14 -7,14 -14,7" fill="#888"/>':''}
+      ${s.idx===1?'<rect x="-20" y="-12" width="40" height="24" fill="#F4E8CB" stroke="#264653"/><polygon points="-14,-7 -7,-14 7,-14 14,-7 14,7 7,14 -7,14 -14,7" fill="#888"/>':''}
+      ${s.idx===2?'<rect x="-20" y="-10" width="40" height="20" fill="#F4E8CB" stroke="#264653"/><polygon points="-14,-7 -7,-14 7,-14 14,-7 14,7 7,14 -7,14 -14,7" fill="#888"/><path d="M -16 -5 Q 0 0 16 -5" fill="none" stroke="#E63946" stroke-width="1"/>':''}
+      ${s.idx===3?'<circle r="15" fill="#F4E8CB" stroke="#264653"/><polygon points="-14,-7 -7,-14 7,-14 14,-7 14,7 7,14 -7,14 -14,7" fill="#888"/><circle r="18" fill="none" stroke="#E63946" stroke-width="2"/>':''}
+    </g>
+    <text x="270" y="210" text-anchor="middle" font-size="14" font-weight="bold" fill="${st.color}">${st.n} · ${st.rating}</text>
+    <text x="270" y="240" text-anchor="middle" font-size="10" fill="#264653">👑 Goldilocks: 45° chamfered lead-in = nut falls in cleanly</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🔩 Nut Capture Strategies',subtitle:'Goldilocks rates the pocket!',
+  vars:{strategy:{label:'🔧 pick',value:'hex',color:'#FFD700'}},
+  extras:[{kind:'slider',id:'iS',label:'Strategy (0-3)',min:0,max:3,value:0,step:1,onInput(v,s){s.idx=v;}}],
+  lines:['Hex pocket: snug, clicks in','Rect slot: easy but sloppy','Friction channel: elegant + repeatable','Retaining ring: removable without tools'],
+  phases:['hex','slot','friction','ring'],onInit(s){s.idx=0;},onReset(s){s.idx=0;},stage,
+  run(p,s,ui){const n=['hex','slot','friction','ring'].indexOf(p)+1;ui.activeLine(n);ui.setVar('strategy',STRATS[s.idx].n,{display:STRATS[s.idx].n,flash:true});}
+});
+</script></body></html>

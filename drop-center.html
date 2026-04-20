@@ -1,0 +1,25 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Drop-center</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const drop = s.drop?3:0;
+  const pivotR = s.drop?20:120;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#A1662F"/>
+    <rect x="100" y="100" width="340" height="60" fill="#E63946" stroke="#264653" stroke-width="2"/>
+    <circle cx="130" cy="160" r="16" fill="#264653" stroke="#FFD700" stroke-width="2"/>
+    <circle cx="270" cy="${160+drop}" r="16" fill="#264653" stroke="#FFD700" stroke-width="3"/>
+    <circle cx="410" cy="160" r="16" fill="#264653" stroke="#FFD700" stroke-width="2"/>
+    <circle cx="270" cy="${160+drop}" r="${pivotR}" fill="none" stroke="#FFD700" stroke-width="2" stroke-dasharray="3 3"/>
+    <text x="270" y="230" text-anchor="middle" font-size="12" font-weight="bold" fill="#FFD700">6-wheel drive · ${s.drop?'✅ drop-center: pivot R = wheelbase/6':'⚠️ flat: pivot R = wheelbase/2 (huge)'}</text>
+    <text x="270" y="250" text-anchor="middle" font-size="10" fill="#FFD700">🛞 middle wheels 3mm lower → robot pivots around them instantly</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🛞 Drop-Center Wheelbase',subtitle:'Why 6-wheel drives feel amazing!',
+  vars:{pivot:{label:'🔄 pivot',value:0,color:'#FFD700'}},
+  extras:[{kind:'toggle',id:'dT',label:'Drop middle wheels',value:false,onToggle(v,s){s.drop=v;}}],
+  lines:['Normal 4-wheel: pivots on huge radius','Add middle wheels, flat = still huge','Drop middle 3mm → new pivot center','Robot rotates on middle wheels'],
+  phases:['normal','extra','drop','pivot'],onInit(s){s.drop=false;},onReset(s){s.drop=false;},stage,
+  run(p,s,ui){const n=['normal','extra','drop','pivot'].indexOf(p)+1;ui.activeLine(n);ui.setVar('pivot',s.drop?'tiny':'huge',{display:s.drop?'tiny':'huge',flash:true});}
+});
+</script></body></html>

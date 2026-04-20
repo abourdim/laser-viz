@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Test cuts</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const cells=8,w=40;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    ${Array.from({length:cells},(_,y)=>Array.from({length:cells},(_,x)=>{
+      const power = 30+x*10;const speed = 10+y*10;
+      const clean = power>=50 && power<=80 && speed<=50;
+      const scorch = power>80;
+      const stall = power<50;
+      return `<rect x="${60+x*w}" y="${30+y*w}" width="${w-2}" height="${w-2}" fill="${clean?'#40BF4A':scorch?'#2B2B2B':stall?'#D4A574':'#E63946'}"/>`;
+    }).join('')).join('')}
+    <text x="270" y="250" text-anchor="middle" font-size="11" font-weight="bold" fill="#264653">🧪 fingernail-scale test cuts · 🧙 the Calibrated One\'s gift</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🧪 Test Cuts',subtitle:'Fingernail-scale calibration!',
+  vars:{step:{label:'🎯 phase',value:0,color:'#FFD700'}},
+  lines:['Design 8×8 grid of test squares','Each has unique power/speed combo','Run the job, inspect each square','Record winning settings for material'],
+  phases:['design','run','inspect','record'],onInit(s){},onReset(s){},stage,
+  run(p,s,ui){const n=['design','run','inspect','record'].indexOf(p)+1;ui.activeLine(n);ui.setVar('step',p,{display:p,flash:true});}
+});
+</script></body></html>

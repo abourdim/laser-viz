@@ -1,0 +1,22 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Cut order</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const paths = s.level==='pro'?`M 100 70 L 100 100 L 200 100 L 200 70 Z M 230 70 L 230 100 L 330 100 L 330 70 Z M 100 130 L 200 130 M 200 130 L 330 130 M 100 160 L 330 160 M 100 70 L 100 160 M 230 70 L 230 160 M 330 70 L 330 160`:`M 100 70 L 100 180 L 430 180 L 430 70 L 100 70 M 200 90 L 320 90 M 200 120 L 320 120`;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <rect x="80" y="60" width="380" height="140" fill="#D4A574" stroke="#264653" stroke-width="2"/>
+    ${[[110,80],[110,120],[110,160],[220,80],[220,120],[320,80],[320,120]].map(p=>`<rect x="${p[0]}" y="${p[1]}" width="60" height="30" fill="none" stroke="#264653" stroke-width="1" stroke-dasharray="3 2"/>`).join('')}
+    <path d="${paths}" fill="none" stroke="#E63946" stroke-width="2"/>
+    <text x="270" y="230" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">${s.level==='naive'?'😐 naive: every line separate':s.level==='basic'?'✅ basic: inside-out':'🏆 pro: common-line cuts'}</text>
+    <text x="270" y="248" text-anchor="middle" font-size="10" fill="#264653">pro optimization saves 40% job time</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'📏 Cut-Order Animation',subtitle:'Inside-out + common-line = 40% faster!',
+  vars:{level:{label:'🎯 level',value:'naive',color:'#FFD700'}},
+  extras:[{kind:'slider',id:'lS',label:'Level (0=naive 1=basic 2=pro)',min:0,max:2,value:0,step:1,onInput(v,s){s.level=['naive','basic','pro'][v];}}],
+  lines:['Cut inside holes first (before silhouette)','Common-line: adjacent parts share one cut','Lead-in on thick acrylic (prevents melt)','Pro optimization = huge time savings'],
+  phases:['inside','common','lead','save'],onInit(s){s.level='naive';},onReset(s){s.level='naive';},stage,
+  run(p,s,ui){const n=['inside','common','lead','save'].indexOf(p)+1;ui.activeLine(n);ui.setVar('level',s.level,{display:s.level,flash:true});}
+});
+</script></body></html>

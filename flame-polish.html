@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Flame polish</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const result = s.speed<20?'bubble':s.speed>60?'frost':'mirror';
+  const col = result==='mirror'?'#A8DADC':result==='bubble'?'#FFD700':'#888';
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <rect x="100" y="100" width="340" height="60" fill="${col}" stroke="#264653" stroke-width="2"/>
+    ${result==='bubble'?Array.from({length:5},(_,i)=>`<circle cx="${150+i*60}" cy="120" r="5" fill="#FFF"/>`).join(''):''}
+    ${result==='mirror'?'<rect x="100" y="100" width="340" height="20" fill="#FFF" opacity="0.6"/>':''}
+    <g transform="translate(${100+s.pos*3},80)"><text font-size="24">🔥</text></g>
+    <text x="270" y="220" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">speed ${s.speed}mm/s · ${result==='mirror'?'✨ mirror finish':result==='bubble'?'💀 bubbling — too slow':'😐 still frosted — too fast'}</text>
+    <text x="270" y="245" text-anchor="middle" font-size="10" fill="#E63946">☠️ never flame PVC — that\'s how chlorine gas happens</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🧪 Acrylic Flame-Polish',subtitle:'Frosted edge → mirror finish!',
+  vars:{finish:{label:'✨ finish',value:'?',color:'#40BF4A'}},
+  extras:[{kind:'slider',id:'sS',label:'Speed mm/s',min:5,max:80,value:35,step:5,onInput(v,s){s.speed=v;}}],
+  lines:['Frosted edge from laser','Pass flame at 30-40 mm/s','Surface melts smooth → transparent','Too slow = bubbles · too fast = still frosted'],
+  phases:['frost','pass','melt','mirror'],onInit(s){s.speed=35;s.pos=0;},onReset(s){s.speed=35;s.pos=0;},stage,
+  run(p,s,ui){const n=['frost','pass','melt','mirror'].indexOf(p)+1;ui.activeLine(n);s.pos=(s.pos+10)%100;ui.setVar('finish',s.speed<20?'bubble':s.speed>60?'frost':'mirror',{display:s.speed<20?'bubble':s.speed>60?'frost':'mirror',flash:true});}
+});
+</script></body></html>

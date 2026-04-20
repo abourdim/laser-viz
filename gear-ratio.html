@@ -1,0 +1,33 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Gear ratio builder</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const t1=s.t1,t2=s.t2,t3=s.t3,t4=s.t4;
+  const ratio1 = t1/t2;
+  const ratio2 = t3/t4;
+  const total = ratio1 * ratio2;
+  const rpmIn = 6000;
+  const rpmOut = rpmIn * total;
+  const torqueMul = 1/total;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <circle cx="80" cy="130" r="${4+t1*2}" fill="#FFD700" stroke="#264653" stroke-width="2"/>
+    <text x="80" y="${85-t1*2}" text-anchor="middle" font-size="11" font-weight="bold">${t1}t</text>
+    <circle cx="${130+t1*2+t2*2}" cy="130" r="${4+t2*2}" fill="#E63946" stroke="#264653" stroke-width="2"/>
+    <text x="${130+t1*2+t2*2}" y="${85-t2*2}" text-anchor="middle" font-size="11" font-weight="bold">${t2}t</text>
+    <circle cx="${250+t2*2+t3*2}" cy="130" r="${4+t3*2}" fill="#40BF4A" stroke="#264653" stroke-width="2"/>
+    <text x="${250+t2*2+t3*2}" y="${85-t3*2}" text-anchor="middle" font-size="11" font-weight="bold">${t3}t</text>
+    <circle cx="${360+t3*2+t4*2}" cy="130" r="${4+t4*2}" fill="#457B9D" stroke="#264653" stroke-width="2"/>
+    <text x="${360+t3*2+t4*2}" y="${85-t4*2}" text-anchor="middle" font-size="11" font-weight="bold">${t4}t</text>
+    <text x="270" y="230" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">ratio ${total.toFixed(3)} · ${rpmOut.toFixed(0)} rpm · ${torqueMul.toFixed(1)}× torque</text>
+    <text x="270" y="248" text-anchor="middle" font-size="10" fill="#264653">🎢 gear *down* = torque · 100:1 train takes 5 stages</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🎢 Gear Ratio Builder',subtitle:'Speed vs torque tradeoff!',
+  vars:{ratio:{label:'🎢 ratio',value:1,color:'#FFD700'}},
+  extras:[{kind:'slider',id:'t1',label:'Gear 1 teeth',min:10,max:40,value:12,step:2,onInput(v,s){s.t1=v;}},{kind:'slider',id:'t2',label:'Gear 2 teeth',min:10,max:60,value:40,step:2,onInput(v,s){s.t2=v;}},{kind:'slider',id:'t3',label:'Gear 3 teeth',min:10,max:40,value:12,step:2,onInput(v,s){s.t3=v;}},{kind:'slider',id:'t4',label:'Gear 4 teeth',min:10,max:60,value:40,step:2,onInput(v,s){s.t4=v;}}],
+  lines:['Pair 1: T1/T2 = ratio 1','Pair 2: T3/T4 = ratio 2','Total = ratio1 × ratio2','Torque × ratio_inv = output torque'],
+  phases:['pair1','pair2','mult','torque'],onInit(s){s.t1=12;s.t2=40;s.t3=12;s.t4=40;},onReset(s){s.t1=12;s.t2=40;s.t3=12;s.t4=40;},stage,
+  run(p,s,ui){const n=['pair1','pair2','mult','torque'].indexOf(p)+1;ui.activeLine(n);const r=(s.t1/s.t2)*(s.t3/s.t4);ui.setVar('ratio',r,{display:r.toFixed(3),flash:true});}
+});
+</script></body></html>

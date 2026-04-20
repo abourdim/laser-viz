@@ -1,0 +1,29 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Materials</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+const MATS=[
+  {n:'MDF',c:'#B8860B',cost:1,kerf:3,weight:3,rigid:3,smell:2,fire:2,note:'cheap, dusty, sooty edge'},
+  {n:'Birch ply',c:'#D4A574',cost:2,kerf:4,weight:3,rigid:4,smell:3,fire:3,note:'classic — the pro default'},
+  {n:'Acrylic',c:'#A8DADC',cost:3,kerf:5,weight:4,rigid:4,smell:5,fire:2,note:'pretty + brittle'},
+  {n:'HDPE',c:'#40BF4A',cost:3,kerf:3,weight:4,rigid:3,smell:5,fire:4,note:'food-safe, rejects glue'},
+  {n:'Cardboard',c:'#A1662F',cost:5,kerf:4,weight:5,rigid:1,smell:3,fire:1,note:'prototype king'}
+];
+function stage(s){
+  const m = MATS[s.idx];
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <rect x="40" y="40" width="460" height="80" fill="${m.c}" stroke="#264653" stroke-width="3"/>
+    <text x="270" y="85" text-anchor="middle" font-size="24" font-weight="bold" fill="#264653">${m.n}</text>
+    <text x="270" y="108" text-anchor="middle" font-size="11" fill="#264653">${m.note}</text>
+    ${['cost','kerf','weight','rigid','smell','fire'].map((k,i)=>`<g transform="translate(${40+i*80},150)"><text x="35" y="0" text-anchor="middle" font-size="10" font-weight="bold" fill="#264653">${k}</text>${Array.from({length:5},(_,j)=>`<text x="${15+j*10}" y="20" font-size="12">${j<m[k]?'⭐':'☆'}</text>`).join('')}</g>`).join('')}
+    <text x="270" y="245" text-anchor="middle" font-size="11" font-weight="bold" fill="#264653">pros pick birch ply · cardboard for prototypes · never PVC ☠️</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🎨 Material Showdown',subtitle:'Which sheet do I order?',
+  vars:{pick:{label:'🎨 material',value:'MDF',color:'#FFD700'}},
+  extras:[{kind:'slider',id:'iS',label:'Material (0-4)',min:0,max:4,value:1,step:1,onInput(v,s){s.idx=v;}}],
+  lines:['Cost: cardboard cheap, acrylic pricey','Kerf quality: acrylic cleanest, MDF sootiest','Weight: cardboard lightest','Fire risk: MDF/ply OK, acrylic flares, PVC FORBIDDEN'],
+  phases:['cost','kerf','weight','fire'],onInit(s){s.idx=1;},onReset(s){s.idx=1;},stage,
+  run(p,s,ui){const n=['cost','kerf','weight','fire'].indexOf(p)+1;ui.activeLine(n);ui.setVar('pick',MATS[s.idx].n,{display:MATS[s.idx].n,flash:true});}
+});
+</script></body></html>

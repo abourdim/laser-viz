@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Battery bay</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+const PACKS=[{n:'3S 18650',w:105,h:40},{n:'2S LiPo pouch',w:90,h:55},{n:'12V SLA brick',w:150,h:90}];
+function stage(s){
+  const p = PACKS[s.idx];
+  const clearance = 2;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <rect x="${270-p.w/2-clearance}" y="${130-p.h/2-clearance}" width="${p.w+clearance*2}" height="${p.h+clearance*2}" fill="none" stroke="#E63946" stroke-width="2" stroke-dasharray="4 3"/>
+    <rect x="${270-p.w/2}" y="${130-p.h/2}" width="${p.w}" height="${p.h}" fill="#40BF4A" stroke="#264653" stroke-width="2" rx="6"/>
+    <text x="270" y="135" text-anchor="middle" font-size="12" font-weight="bold" fill="#FFF">${p.n}</text>
+    <text x="270" y="230" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">pack ${p.w}×${p.h}mm · bay ${p.w+4}×${p.h+4}mm (+2mm clearance)</text>
+    <text x="270" y="248" text-anchor="middle" font-size="10" fill="#264653">⚠️ packs swell 5-10% when warm · always budget clearance!</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🔋 Battery Bay Sizing',subtitle:'Pack swells when warm!',
+  vars:{size:{label:'📐 bay',value:'?',color:'#FFD700'}},
+  extras:[{kind:'slider',id:'iS',label:'Pack (0-2)',min:0,max:2,value:0,step:1,onInput(v,s){s.idx=v;}}],
+  lines:['Measure pack dimensions','Add 2mm clearance each side','Cable exit + retention strap','Bay cutout = pack + 4mm + accessories'],
+  phases:['measure','clearance','exits','cut'],onInit(s){s.idx=0;},onReset(s){s.idx=0;},stage,
+  run(p,s,ui){const n=['measure','clearance','exits','cut'].indexOf(p)+1;ui.activeLine(n);const pk=PACKS[s.idx];ui.setVar('size',`${pk.w+4}×${pk.h+4}`,{display:`${pk.w+4}×${pk.h+4}mm`,flash:true});}
+});
+</script></body></html>

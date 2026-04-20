@@ -1,0 +1,27 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>2WD rover</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const e = s.exp;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <rect x="${160-e*10}" y="150" width="220" height="8" fill="#D4A574" stroke="#264653" stroke-width="1.5"/>
+    <rect x="${160-e*20}" y="${100-e*5}" width="220" height="40" fill="#B8860B" stroke="#264653" stroke-width="1.5"/>
+    <rect x="${120-e*30}" y="155" width="20" height="20" fill="#264653"/>
+    <rect x="${400+e*30}" y="155" width="20" height="20" fill="#264653"/>
+    <circle cx="${100-e*40}" cy="165" r="14" fill="#444"/>
+    <circle cx="${440+e*40}" cy="165" r="14" fill="#444"/>
+    <rect x="${220}" y="${40-e*20}" width="100" height="30" fill="#40BF4A"/>
+    <text x="${270}" y="${60-e*20}" text-anchor="middle" font-size="11" font-weight="bold" fill="#FFF">battery</text>
+    <text x="270" y="230" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">🚕 2WD rover · hello-world chassis · BOM: 6 plates + 2 TT motors + 2 wheels</text>
+    <text x="270" y="248" text-anchor="middle" font-size="10" fill="#264653">build time: 30 min · your first laser robot!</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🚕 2WD Rover',subtitle:'Hello-world chassis in 30 min!',
+  vars:{step:{label:'🔧 step',value:0,color:'#FF6B35'}},
+  extras:[{kind:'slider',id:'eS',label:'Explode',min:0,max:3,value:0,step:1,onInput(v,s){s.exp=v;}}],
+  lines:['2 side plates + 2 motor mounts','Top deck + battery bay','2 TT motors + 2 wheels','4 M3×20 bolts'],
+  phases:['frame','deck','drive','bolts'],onInit(s){s.exp=0;},onReset(s){s.exp=0;},stage,
+  run(p,s,ui){const n=['frame','deck','drive','bolts'].indexOf(p)+1;ui.activeLine(n);ui.setVar('step',s.exp,{flash:true});}
+});
+</script></body></html>

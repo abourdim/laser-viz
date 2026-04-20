@@ -1,0 +1,23 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Cascade lift</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const stages = s.n;
+  const extend = s.ext;
+  const wobble = stages * 2;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <rect x="100" y="220" width="300" height="10" fill="#264653"/>
+    ${Array.from({length:stages},(_,i)=>`<rect x="${230-i*5}" y="${220-i*30-extend*i*0.8}" width="${60+i*10}" height="30" fill="${['#B8860B','#D4A574','#C99B63','#E8D6A8'][i%4]}" stroke="#264653" stroke-width="2" rx="4"/>`).join('')}
+    <path d="M 265 ${220-stages*30-extend*stages*0.8} Q 300 ${220-stages*30-extend*stages*0.8-20}, 335 ${220-stages*30-extend*stages*0.8}" fill="none" stroke="#FFD700" stroke-width="2"/>
+    <text x="270" y="245" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">🏋️ ${stages} stages · total reach: ${stages*30 + extend*stages*0.8}px · wobble: ${wobble}%</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🏋️ Cascade Lift',subtitle:'3 stages = 3× height (+3× wobble)',
+  vars:{n:{label:'📦 stages',value:3,color:'#FFD700'}},
+  extras:[{kind:'slider',id:'nS',label:'Stages',min:1,max:5,value:3,step:1,onInput(v,s){s.n=v;}},{kind:'slider',id:'eS',label:'Extension',min:0,max:40,value:20,step:5,onInput(v,s){s.ext=v;}}],
+  lines:['Stack telescoping stages','Pulley rigging: continuous','All stages rise together','More stages = more wobble'],
+  phases:['stack','rig','lift','wobble'],onInit(s){s.n=3;s.ext=20;},onReset(s){s.n=3;s.ext=20;},stage,
+  run(p,s,ui){const n=['stack','rig','lift','wobble'].indexOf(p)+1;ui.activeLine(n);ui.setVar('n',s.n,{flash:true});}
+});
+</script></body></html>

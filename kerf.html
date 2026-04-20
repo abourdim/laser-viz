@@ -1,0 +1,32 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Kerf</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const k = s.kerf;
+  const comp = s.compensate ? k/2 : 0;
+  const gap = s.compensate ? 0 : k;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(80,70)">
+      <rect x="0" y="0" width="${80-comp*4}" height="40" fill="#B8860B" stroke="#264653" stroke-width="2"/>
+      <rect x="${90-comp*4}" y="0" width="${40+comp*4}" height="40" fill="#B8860B" stroke="#264653" stroke-width="2"/>
+      <rect x="${140-comp*4}" y="0" width="${80-comp*4}" height="40" fill="#B8860B" stroke="#264653" stroke-width="2"/>
+    </g>
+    <g transform="translate(80,140)">
+      <rect x="0" y="0" width="${80-gap*4}" height="40" fill="#8B5A2B" stroke="#264653" stroke-width="2"/>
+      <rect x="${90-gap*4}" y="0" width="${40+gap*8}" height="40" fill="#8B5A2B" stroke="#264653" stroke-width="2"/>
+      <rect x="${140-gap*4}" y="0" width="${80-gap*4}" height="40" fill="#8B5A2B" stroke="#264653" stroke-width="2"/>
+    </g>
+    <g transform="translate(380,70)"><text font-size="40">👻</text><text y="50" text-anchor="middle" font-size="10" font-weight="bold" fill="#E63946">Dr Kerf</text><text y="65" text-anchor="middle" font-size="9" fill="#264653">eats ${k}mm</text></g>
+    <text x="270" y="220" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">kerf=${k}mm · ${s.compensate?'✅ COMPENSATED — press-fit':'⚠️ no compensation — parts fall apart'}</text>
+    <text x="270" y="240" text-anchor="middle" font-size="10" fill="#264653">pro-tip: compensate each joint face by kerf/2 inward · never compensate outer silhouettes</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'👻 Kerf — the laser eats your lines',subtitle:'Doctor Kerf chomps 0.2mm off every cut!',
+  vars:{kerf:{label:'👻 kerf',value:0.2,color:'#E63946'}},
+  extras:[{kind:'slider',id:'kS',label:'Kerf mm × 100',min:5,max:50,value:20,step:5,onInput(v,s){s.kerf=v/100;}},{kind:'toggle',id:'cT',label:'🛠️ Compensate',value:false,onToggle(v,s){s.compensate=v;}}],
+  lines:['Laser beam has width (0.1–0.3mm typical)','Every line loses half-kerf on each side','No compensation → gap between parts','Compensate inward → press-fit click'],
+  phases:['beam','loss','check','fix'],onInit(s){s.kerf=0.2;s.compensate=false;},onReset(s){s.kerf=0.2;s.compensate=false;},stage,
+  run(p,s,ui){const n=['beam','loss','check','fix'].indexOf(p)+1;ui.activeLine(n);ui.setVar('kerf',s.kerf,{display:s.kerf.toFixed(2)+'mm',flash:true});}
+});
+</script></body></html>

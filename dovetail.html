@@ -1,0 +1,29 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Dovetail</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const ang = s.angle;
+  const dx = Math.tan(ang*Math.PI/180)*20;
+  const locked = ang >= 7;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(100,80)">
+      ${[0,1,2].map(i=>`<path d="M ${i*60} 0 L ${i*60+20-dx} 20 L ${i*60+40+dx} 20 L ${i*60+60} 0 Z" fill="#B8860B" stroke="#264653" stroke-width="2"/>`).join('')}
+      <rect x="0" y="20" width="180" height="40" fill="#B8860B" stroke="#264653" stroke-width="2"/>
+    </g>
+    <g transform="translate(100,160)">
+      ${[0,1,2].map(i=>`<path d="M ${i*60+20-dx} 0 L ${i*60+40+dx} 0 L ${i*60+60} 20 L ${i*60} 20 Z" fill="#D4A574" stroke="#264653" stroke-width="2"/>`).join('')}
+    </g>
+    <text x="${locked?330:460}" y="130" font-size="16">${locked?'🔒 locked':'↔️ slides'}</text>
+    <text x="270" y="230" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">angle=${ang}° · ${locked?'✅ pulls perpendicular = locked':'⚠️ straight cuts = slides out'}</text>
+    <text x="270" y="245" text-anchor="middle" font-size="10" fill="#264653">pro: 10–12° for plywood · 7° for hardwood</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🧩 Dovetail',subtitle:'For when finger-joints feel pedestrian',
+  vars:{lock:{label:'🔒 lock',value:'no',color:'#40BF4A'}},
+  extras:[{kind:'slider',id:'aS',label:'Dovetail angle°',min:0,max:20,value:10,step:1,onInput(v,s){s.angle=v;}}],
+  lines:['Trapezoidal pins + tails','Pull perpendicular → locks','Pull parallel → slides out','Woodworker zen achieved'],
+  phases:['shape','perpendicular','parallel','zen'],onInit(s){s.angle=10;},onReset(s){s.angle=10;},stage,
+  run(p,s,ui){const n=['shape','perpendicular','parallel','zen'].indexOf(p)+1;ui.activeLine(n);ui.setVar('lock',s.angle>=7?'locked':'slides',{display:s.angle>=7?'locked':'slides',flash:true});}
+});
+</script></body></html>

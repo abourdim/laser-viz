@@ -1,0 +1,23 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Torque order</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+const SPIRAL=[1,6,3,8,5,2,7,4];
+function stage(s){
+  const bad = !s.spiral;
+  const warp = bad ? 5 : 0;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <path d="M 100 ${80+warp} Q 270 ${70-warp} 440 ${80+warp} L 440 ${180-warp} Q 270 ${190+warp} 100 ${180-warp} Z" fill="#D4A574" stroke="#264653" stroke-width="2"/>
+    ${[[140,110],[370,110],[140,160],[370,160],[255,110],[255,160],[195,135],[315,135]].map((b,i)=>{const order=s.spiral?SPIRAL.indexOf(i+1)+1:i+1;return `<circle cx="${b[0]}" cy="${b[1]+(bad?warp/4:0)}" r="8" fill="#FFD700" stroke="#264653" stroke-width="2"/><text x="${b[0]}" y="${b[1]+3+(bad?warp/4:0)}" text-anchor="middle" font-size="9" font-weight="bold" fill="#264653">${order}</text>`;}).join('')}
+    <text x="270" y="220" text-anchor="middle" font-size="12" font-weight="bold" fill="${bad?'#E63946':'#40BF4A'}">${bad?'⚠️ sequential = warp':'✅ spiral = flat'}</text>
+    <text x="270" y="240" text-anchor="middle" font-size="10" fill="#264653">👑 Goldilocks nods: snug all, then spiral-torque</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🔩 Torque Order',subtitle:'Spiral rule keeps plates flat!',
+  vars:{order:{label:'🎯 order',value:'sequential',color:'#FF6B35'}},
+  extras:[{kind:'toggle',id:'sT',label:'✅ Spiral order',value:false,onToggle(v,s){s.spiral=v;}}],
+  lines:['Mark bolt positions','Snug all finger-tight first','Tighten in spiral pattern','Repeat second pass at final torque'],
+  phases:['mark','snug','spiral','repeat'],onInit(s){s.spiral=false;},onReset(s){s.spiral=false;},stage,
+  run(p,s,ui){const n=['mark','snug','spiral','repeat'].indexOf(p)+1;ui.activeLine(n);ui.setVar('order',s.spiral?'spiral':'sequential',{display:s.spiral?'spiral':'sequential',flash:true});}
+});
+</script></body></html>

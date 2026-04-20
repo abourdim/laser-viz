@@ -1,0 +1,35 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Wheel coupling</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+const METHODS=[
+  {n:'set-screw',rel:1,note:'slips eventually'},
+  {n:'D-shaft',rel:3,note:'minimum respectable'},
+  {n:'keyway',rel:4,note:'professional'},
+  {n:'hex shaft',rel:5,note:'VEX/FTC standard'},
+  {n:'shaft collar',rel:3,note:'removable'}
+];
+function stage(s){
+  const m = METHODS[s.idx];
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(270,140)">
+      ${s.idx===0?'<circle r="30" fill="#888"/><rect x="-3" y="-30" width="6" height="20" fill="#E63946"/>':''}
+      ${s.idx===1?'<path d="M -30 0 A 30 30 0 1 0 30 0 L 24 0 L 30 0 Z" fill="#888"/>':''}
+      ${s.idx===2?'<circle r="30" fill="#888"/><rect x="-3" y="-30" width="6" height="10" fill="#444"/>':''}
+      ${s.idx===3?'<polygon points="-26,-15 0,-30 26,-15 26,15 0,30 -26,15" fill="#888"/>':''}
+      ${s.idx===4?'<circle r="30" fill="#888"/><circle r="36" fill="none" stroke="#264653" stroke-width="3" stroke-dasharray="3 3"/>':''}
+      <circle r="10" fill="#FFD700"/>
+    </g>
+    <text x="270" y="210" text-anchor="middle" font-size="13" font-weight="bold" fill="#264653">${m.n} · reliability ${'⭐'.repeat(m.rel)}</text>
+    <text x="270" y="232" text-anchor="middle" font-size="11" fill="#264653">${m.note}</text>
+    <text x="270" y="250" text-anchor="middle" font-size="10" fill="#E63946">set-screw on round shaft = eventual heartbreak</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🛞 Wheel-Coupling Hall of Fame',subtitle:'Match shaft to hub correctly!',
+  vars:{method:{label:'🔧 method',value:'set-screw',color:'#FFD700'}},
+  extras:[{kind:'slider',id:'iS',label:'Method (0-4)',min:0,max:4,value:0,step:1,onInput(v,s){s.idx=v;}}],
+  lines:['Set-screw: works at first','D-shaft: flat prevents rotation','Keyway: professional','Hex shaft: VEX/FTC gold standard'],
+  phases:['setscrew','dshaft','keyway','hex'],onInit(s){s.idx=0;},onReset(s){s.idx=0;},stage,
+  run(p,s,ui){const n=['setscrew','dshaft','keyway','hex'].indexOf(p)+1;ui.activeLine(n);ui.setVar('method',METHODS[s.idx].n,{display:METHODS[s.idx].n,flash:true});}
+});
+</script></body></html>

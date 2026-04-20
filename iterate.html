@@ -1,0 +1,30 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Revise design</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+const REVS=[
+  {v:1,note:'first attempt',color:'#B8860B',tweak:0},
+  {v:2,note:'added cable clearance',color:'#D4A574',tweak:1},
+  {v:3,note:'moved bolt hole',color:'#C99B63',tweak:2},
+  {v:4,note:'rounded corners',color:'#E8D6A8',tweak:3},
+  {v:5,note:'🏆 ACCEPTED',color:'#40BF4A',tweak:4}
+];
+function stage(s){
+  const r = REVS[s.idx];
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <rect x="${180-r.tweak*2}" y="${80-r.tweak*2}" width="${180+r.tweak*4}" height="100" fill="${r.color}" stroke="#264653" stroke-width="2" rx="${r.tweak*3}"/>
+    <circle cx="${230-r.tweak*3}" cy="${100}" r="5" fill="#E63946"/>
+    <circle cx="${320+r.tweak*3}" cy="${100}" r="5" fill="#E63946"/>
+    <text x="270" y="210" text-anchor="middle" font-size="16" font-weight="bold" fill="${r.color}">v${r.v}</text>
+    <text x="270" y="232" text-anchor="middle" font-size="12" fill="#264653">${r.note}</text>
+    <text x="270" y="250" text-anchor="middle" font-size="10" fill="#264653">🧙 the Calibrated One has v1-v42 framed above their bench</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🔄 Revise-Your-Design Loop',subtitle:'Nobody\'s first design works!',
+  vars:{rev:{label:'📼 rev',value:1,color:'#FFD700'}},
+  extras:[{kind:'slider',id:'iS',label:'Version',min:0,max:4,value:0,step:1,onInput(v,s){s.idx=v;}}],
+  lines:['v1: cut it anyway','v2: learn + tweak','v3: learn + tweak','v5: accepted!'],
+  phases:['v1','v2','v3','vN'],onInit(s){s.idx=0;},onReset(s){s.idx=0;},stage,
+  run(p,s,ui){const n=['v1','v2','v3','vN'].indexOf(p)+1;ui.activeLine(n);ui.setVar('rev',REVS[s.idx].v,{display:'v'+REVS[s.idx].v,flash:true});}
+});
+</script></body></html>

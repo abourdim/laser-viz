@@ -1,0 +1,26 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Motor mount patterns</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+const MOTORS=[{n:'N20',pat:2,scale:0.5,bolts:[[0,-6],[0,6]]},{n:'775',pat:4,scale:1.2,bolts:[[-14,-14],[14,-14],[14,14],[-14,14]]},{n:'NEMA17',pat:4,scale:1.5,bolts:[[-15.5,-15.5],[15.5,-15.5],[15.5,15.5],[-15.5,15.5]]},{n:'NEMA23',pat:4,scale:2.3,bolts:[[-23.57,-23.57],[23.57,-23.57],[23.57,23.57],[-23.57,23.57]]},{n:'Falcon500',pat:4,scale:1.8,bolts:[[-21,-21],[21,-21],[21,21],[-21,21]]}];
+function stage(s){
+  const m = MOTORS[s.idx];
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <rect x="120" y="60" width="300" height="160" fill="#D4A574" stroke="#264653" stroke-width="3"/>
+    <g transform="translate(270,140)">
+      <circle r="${30*m.scale}" fill="#264653"/>
+      <circle r="${8*m.scale}" fill="#FFD700"/>
+      ${m.bolts.map(b=>`<circle cx="${b[0]*m.scale}" cy="${b[1]*m.scale}" r="${3*m.scale}" fill="#E63946" stroke="#FFF" stroke-width="1"/>`).join('')}
+    </g>
+    <text x="270" y="40" text-anchor="middle" font-size="14" font-weight="bold" fill="#264653">🔧 ${m.n} motor footprint</text>
+    <text x="270" y="245" text-anchor="middle" font-size="11" fill="#264653">NEMA 17 = 31mm bolt circle · NEMA 23 = 47.14mm · memorize these!</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🔧 Motor Mount Patterns',subtitle:'Bolt circles — memorize the standards!',
+  vars:{motor:{label:'⚡ motor',value:'N20',color:'#FFD700'}},
+  extras:[{kind:'slider',id:'iS',label:'Motor (0-4)',min:0,max:4,value:0,step:1,onInput(v,s){s.idx=v;}}],
+  lines:['Identify motor bolt pattern','2-bolt (N20) vs 4-bolt (NEMA)','Shaft diameter + flat/D','Laser-cut plate matches exactly'],
+  phases:['ident','pattern','shaft','cut'],onInit(s){s.idx=0;},onReset(s){s.idx=0;},stage,
+  run(p,s,ui){const n=['ident','pattern','shaft','cut'].indexOf(p)+1;ui.activeLine(n);ui.setVar('motor',MOTORS[s.idx].n,{display:MOTORS[s.idx].n,flash:true});}
+});
+</script></body></html>

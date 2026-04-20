@@ -1,0 +1,27 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Flex-plate box</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const fold = s.fold;
+  const depth = 80 - fold*70;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(170,${60+fold*20})">
+      <rect width="200" height="80" fill="#D4A574" stroke="#264653" stroke-width="2"/>
+      <rect x="0" y="${-depth*fold}" width="200" height="${depth*fold}" fill="#B8860B" stroke="#264653" stroke-width="2" opacity="${fold}"/>
+      <rect x="0" y="80" width="200" height="${depth*fold}" fill="#B8860B" stroke="#264653" stroke-width="2" opacity="${fold}"/>
+      <rect x="${-depth*fold}" y="0" width="${depth*fold}" height="80" fill="#8B5A2B" stroke="#264653" stroke-width="2" opacity="${fold}"/>
+      <rect x="200" y="0" width="${depth*fold}" height="80" fill="#8B5A2B" stroke="#264653" stroke-width="2" opacity="${fold}"/>
+    </g>
+    <text x="270" y="230" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">🎡 5 sides from 2 parts · living-hinge corners fold into a box</text>
+    <text x="270" y="248" text-anchor="middle" font-size="10" fill="#264653">pro: grain across the hinge for plywood · tight radius = crack risk</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🎡 Flex-Plate Box',subtitle:'5 sides from 2 parts!',
+  vars:{closed:{label:'📦 closed',value:'no',color:'#40BF4A'}},
+  extras:[{kind:'slider',id:'fS',label:'Fold %',min:0,max:100,value:0,step:10,onInput(v,s){s.fold=v/100;}}],
+  lines:['Start with a cross-shaped blank','Living hinges at each corner','Fold up walls','Box closes — only 2 parts!'],
+  phases:['blank','hinges','fold','close'],onInit(s){s.fold=0;},onReset(s){s.fold=0;},stage,
+  run(p,s,ui){const n=['blank','hinges','fold','close'].indexOf(p)+1;ui.activeLine(n);ui.setVar('closed',s.fold>0.7?'YES':'no',{display:s.fold>0.7?'YES':'no',flash:true});}
+});
+</script></body></html>

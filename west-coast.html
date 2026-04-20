@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>West-Coast gearbox</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const tension = s.tension;
+  const tensionOk = tension > 30 && tension < 70;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <rect x="40" y="140" width="460" height="60" fill="#D4A574" stroke="#264653" stroke-width="2"/>
+    <circle cx="110" cy="170" r="26" fill="#264653"/>
+    <circle cx="110" cy="170" r="18" fill="#FFD700"/>
+    <circle cx="260" cy="170" r="20" fill="#264653"/>
+    <circle cx="260" cy="170" r="14" fill="#FFD700"/>
+    <circle cx="410" cy="170" r="26" fill="#264653"/>
+    <circle cx="410" cy="170" r="18" fill="#FFD700"/>
+    <path d="M 110 152 L 260 156 L 410 152 L 410 188 L 260 184 L 110 188 Z" fill="none" stroke="${tensionOk?'#40BF4A':'#E63946'}" stroke-width="${tensionOk?2:3}"/>
+    <text x="270" y="230" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">tension ${tension}% · ${tensionOk?'✅ just right':tension<30?'⚠️ loose — jumps teeth':'⚠️ too tight — burns motors'}</text>
+    <text x="270" y="248" text-anchor="middle" font-size="10" fill="#264653">🦀 chain-and-sprocket · center distance = 30× pitch · 3 sprockets > 5</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🦀 West-Coast Gearbox',subtitle:'Chain-and-sprocket chassis!',
+  vars:{tension:{label:'⛓️ tension',value:50,color:'#FFD700'}},
+  extras:[{kind:'slider',id:'tS',label:'Chain tension %',min:0,max:100,value:50,step:5,onInput(v,s){s.tension=v;}}],
+  lines:['Drive motor → sprocket 1','Chain to sprockets 2, 3','Tensioner takes up slack','Too tight burns motor, too loose jumps'],
+  phases:['drive','chain','tension','balance'],onInit(s){s.tension=50;},onReset(s){s.tension=50;},stage,
+  run(p,s,ui){const n=['drive','chain','tension','balance'].indexOf(p)+1;ui.activeLine(n);ui.setVar('tension',s.tension,{display:s.tension+'%',flash:true});}
+});
+</script></body></html>

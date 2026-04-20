@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Omni vs mecanum</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const mec = s.mode==='mecanum';
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(270,130)">
+      <circle r="60" fill="#DDD" stroke="#264653" stroke-width="3"/>
+      ${Array.from({length:12},(_,i)=>{const a=i*30;return `<g transform="rotate(${a})"><rect x="-4" y="-58" width="8" height="16" fill="#666" stroke="#264653" stroke-width="1" transform="rotate(${mec?45:90})"/></g>`;}).join('')}
+      <text y="5" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">${mec?'mecanum':'omni'}</text>
+    </g>
+    <text x="270" y="220" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">rollers at ${mec?'45°':'90°'} · ${mec?'mecanum needs 4 min':'omni triangles work'}</text>
+    <text x="270" y="240" text-anchor="middle" font-size="10" fill="#264653">mecanum = sideways via 45° force vectors · omni = 90° decoupled X/Y</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🛞 Omni vs Mecanum',subtitle:'Roller angle is the whole trick!',
+  vars:{mode:{label:'🔧 mode',value:'omni',color:'#FFD700'}},
+  extras:[{kind:'toggle',id:'mT',label:'🎡 Mecanum mode',value:false,onToggle(v,s){s.mode=v?'mecanum':'omni';}}],
+  lines:['Omni: rollers at 90° to wheel axis','Mecanum: rollers at 45°','Omni: 3 wheels at 120° work','Mecanum: 4 wheels minimum'],
+  phases:['axis','angle','min','strafe'],onInit(s){s.mode='omni';},onReset(s){s.mode='omni';},stage,
+  run(p,s,ui){const n=['axis','angle','min','strafe'].indexOf(p)+1;ui.activeLine(n);ui.setVar('mode',s.mode,{display:s.mode,flash:true});}
+});
+</script></body></html>

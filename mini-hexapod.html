@@ -1,0 +1,21 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Hexapod build</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const legL = s.legL;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <ellipse cx="270" cy="140" rx="50" ry="60" fill="#D4A574" stroke="#264653" stroke-width="2"/>
+    ${[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]].map(([lr,y])=>`<g transform="translate(${270+lr*60},${140+y*50})"><rect x="${lr<0?-legL:0}" y="-4" width="${legL}" height="8" fill="#B8860B" stroke="#264653" stroke-width="1"/></g>`).join('')}
+    <text x="270" y="230" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">🕷️ hexapod: ${legL}mm legs · stable static gait</text>
+    <text x="270" y="248" text-anchor="middle" font-size="10" fill="#264653">longer leg = more reach + more wobble · sweet spot ~60mm</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🕷️ Hexapod Walker Build',subtitle:'6 legs + central body · beginner-friendly!',
+  vars:{reach:{label:'📐 reach',value:0,color:'#FFD700'}},
+  extras:[{kind:'slider',id:'lS',label:'Leg length mm',min:30,max:90,value:60,step:5,onInput(v,s){s.legL=v;}}],
+  lines:['Central body plate','6 leg assemblies (femur + tibia)','12 servos (2 per leg)','Tripod gait = static stability'],
+  phases:['body','legs','servos','walk'],onInit(s){s.legL=60;},onReset(s){s.legL=60;},stage,
+  run(p,s,ui){const n=['body','legs','servos','walk'].indexOf(p)+1;ui.activeLine(n);ui.setVar('reach',s.legL,{display:s.legL+'mm',flash:true});}
+});
+</script></body></html>

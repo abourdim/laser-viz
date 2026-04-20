@@ -1,0 +1,27 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Vector vs raster</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(270,130)">
+      <ellipse cx="0" cy="0" rx="90" ry="75" fill="${s.mode==='cut'?'none':'#D4A574'}" stroke="${s.mode==='cut'?'#E63946':'#264653'}" stroke-width="${s.mode==='cut'?4:2}" stroke-dasharray="${s.mode==='cut'?'5 3':'none'}"/>
+      <circle cx="-30" cy="-15" r="12" fill="${s.mode==='raster'?'#2B2B2B':'#FFF'}" stroke="#264653"/>
+      <circle cx="30" cy="-15" r="12" fill="${s.mode==='raster'?'#2B2B2B':'#FFF'}" stroke="#264653"/>
+      <circle cx="-30" cy="-15" r="5" fill="#264653"/>
+      <circle cx="30" cy="-15" r="5" fill="#264653"/>
+      <path d="M -40 40 L 40 40 M -50 20 L -30 0 L -40 20 M 50 20 L 30 0 L 40 20" fill="none" stroke="${s.mode==='score'?'#457B9D':'#264653'}" stroke-width="${s.mode==='score'?3:1}" stroke-dasharray="${s.mode==='score'?'3 2':'none'}"/>
+    </g>
+    <text x="270" y="40" text-anchor="middle" font-size="13" font-weight="bold" fill="#264653">🦉 owl drawing · current mode: ${s.mode.toUpperCase()}</text>
+    <text x="270" y="225" text-anchor="middle" font-size="11" fill="#264653" font-weight="bold">red line = CUT · blue = SCORE (fold line, 30% power) · black = RASTER ENGRAVE</text>
+    <text x="270" y="245" text-anchor="middle" font-size="10" fill="#E63946">swap red ↔ black → accidentally cut out the eyes 😱</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'📐 Vector vs Raster',subtitle:'Cut, score, or engrave?',
+  vars:{mode:{label:'🎨 mode',value:'cut',color:'#FF6B35'}},
+  extras:[{kind:'slider',id:'mS',label:'Mode (0=cut 1=score 2=raster)',min:0,max:2,value:0,step:1,onInput(v,s){s.mode=['cut','score','raster'][v];}}],
+  lines:['Red = 100% power cut through','Blue = 30% power score line (fold)','Black = raster engrave (image)','Line color → machine command'],
+  phases:['cut','score','raster','apply'],onInit(s){s.mode='cut';},onReset(s){s.mode='cut';},stage,
+  run(p,s,ui){const n=['cut','score','raster','apply'].indexOf(p)+1;ui.activeLine(n);ui.setVar('mode',s.mode,{display:s.mode.toUpperCase(),flash:true});}
+});
+</script></body></html>

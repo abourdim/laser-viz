@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Snap-fit</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const flex = s.flex;
+  const thick = s.thick;
+  const strength = thick*thick*thick/Math.max(1,flex);
+  const cycleLife = Math.max(10, 1000 / (flex/thick));
+  const bent = s.engaged;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(80,80)">
+      <rect width="60" height="120" fill="#B8860B" stroke="#264653" stroke-width="2"/>
+      <rect x="60" y="${20 + (bent?15:0)}" width="${flex*5}" height="${thick*2}" fill="#B8860B" stroke="#264653" stroke-width="2"/>
+      <path d="M ${60+flex*5} ${20+(bent?15:0)} L ${80+flex*5} ${15+(bent?15:0)} L ${80+flex*5} ${30+(bent?15:0)+thick*2} L ${60+flex*5} ${20+(bent?15:0)+thick*2} Z" fill="#D4A574" stroke="#264653" stroke-width="2"/>
+    </g>
+    <text x="20" y="215" font-size="12" font-weight="bold" fill="#264653">flex=${flex}mm · thick=${thick}mm · strength=${strength.toFixed(1)}</text>
+    <text x="20" y="235" font-size="11" fill="${cycleLife>100?'#40BF4A':'#E63946'}" font-weight="bold">cycle life ~${cycleLife.toFixed(0)} snaps · ${cycleLife<50?'⚠️ breaks fast':'✅ durable'}</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🪝 Snap-Fit',subtitle:'The click of satisfaction!',
+  vars:{cycles:{label:'🔁 cycles',value:1000,color:'#40BF4A'}},
+  extras:[{kind:'slider',id:'fS',label:'Flex length',min:5,max:30,value:15,step:1,onInput(v,s){s.flex=v;}},{kind:'slider',id:'tS',label:'Beam thickness',min:1,max:5,value:2,step:0.5,onInput(v,s){s.thick=v;}},{kind:'toggle',id:'eT',label:'Engage',value:false,onToggle(v,s){s.engaged=v;}}],
+  lines:['Flex beam with hook on end','30° lead-in angle on hook','Bends inward on insertion','Snaps into locking groove'],
+  phases:['beam','lead','bend','lock'],onInit(s){s.flex=15;s.thick=2;s.engaged=false;},onReset(s){s.flex=15;s.thick=2;s.engaged=false;},stage,
+  run(p,s,ui){const n=['beam','lead','bend','lock'].indexOf(p)+1;ui.activeLine(n);const c=Math.max(10,1000/(s.flex/s.thick));ui.setVar('cycles',c.toFixed(0),{display:c.toFixed(0),flash:true});}
+});
+</script></body></html>

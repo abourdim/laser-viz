@@ -1,0 +1,26 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Desk arm build</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const L = s.armL;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <rect x="240" y="210" width="60" height="30" fill="#264653"/>
+    <rect x="255" y="150" width="30" height="60" fill="#E63946"/>
+    <circle cx="270" cy="150" r="12" fill="#FFD700"/>
+    <rect x="265" y="${150-L}" width="10" height="${L}" fill="#B8860B"/>
+    <circle cx="270" cy="${150-L}" r="10" fill="#FFD700"/>
+    <rect x="${255}" y="${140-L}" width="${L/2+20}" height="8" fill="#40BF4A"/>
+    <circle cx="${275+L/2}" cy="${144-L}" r="7" fill="#E63946"/>
+    <ellipse cx="270" cy="${150-L+20}" rx="${50+L/2}" ry="${30+L/4}" fill="none" stroke="#457B9D" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="270" y="245" text-anchor="middle" font-size="11" font-weight="bold" fill="#264653">🦾 4-DOF desk arm · reach ${100+L}mm · work envelope shown</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🦾 4-DOF Desk Arm',subtitle:'Servo stack with reach envelope!',
+  vars:{reach:{label:'📐 reach',value:0,color:'#FFD700'}},
+  extras:[{kind:'slider',id:'lS',label:'Arm length',min:40,max:120,value:80,step:10,onInput(v,s){s.armL=v;}}],
+  lines:['Base rotation servo','Shoulder joint servo','Elbow servo','Wrist + gripper servo'],
+  phases:['base','shoulder','elbow','wrist'],onInit(s){s.armL=80;},onReset(s){s.armL=80;},stage,
+  run(p,s,ui){const n=['base','shoulder','elbow','wrist'].indexOf(p)+1;ui.activeLine(n);ui.setVar('reach',s.armL,{display:(100+s.armL)+'mm',flash:true});}
+});
+</script></body></html>

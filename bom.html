@@ -1,0 +1,30 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>BOM</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const items = [
+    {n:'Plywood 3mm sheet',qty:s.complexity,unit:'pc',cost:8},
+    {n:'M3×20 socket',qty:s.complexity*8,unit:'pc',cost:0.10},
+    {n:'M3 hex nuts',qty:s.complexity*8,unit:'pc',cost:0.05},
+    {n:'TT motor',qty:2,unit:'pc',cost:4},
+    {n:'Wheel 65mm',qty:2,unit:'pc',cost:3}
+  ];
+  const total = items.reduce((a,i)=>a+i.qty*i.cost,0) * (s.magpie?1.2:1);
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <rect x="40" y="30" width="460" height="190" fill="#FFF" stroke="#264653" stroke-width="2"/>
+    <text x="50" y="50" font-size="13" font-weight="bold" fill="#264653">📦 Bill of Materials</text>
+    ${items.map((it,i)=>`<text x="50" y="${75+i*24}" font-size="11" fill="#264653">${it.qty} × ${it.n}</text><text x="450" y="${75+i*24}" text-anchor="end" font-size="11" fill="#264653">$${(it.qty*it.cost).toFixed(2)}</text>`).join('')}
+    <line x1="50" y1="195" x2="450" y2="195" stroke="#264653"/>
+    <text x="50" y="215" font-size="12" font-weight="bold" fill="#264653">TOTAL${s.magpie?' (+ 20% Magpie tax)':''}:</text>
+    <text x="450" y="215" text-anchor="end" font-size="12" font-weight="bold" fill="#E63946">$${total.toFixed(2)}</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'📦 Bill of Materials',subtitle:'Auto-BOM with 🐦 Magpie tax!',
+  vars:{total:{label:'💰 total',value:0,color:'#E63946'}},
+  extras:[{kind:'slider',id:'cS',label:'Complexity',min:1,max:5,value:2,step:1,onInput(v,s){s.complexity=v;}},{kind:'toggle',id:'mT',label:'🐦 Magpie tax',value:false,onToggle(v,s){s.magpie=v;}}],
+  lines:['Parse design → count sheets','Count bolts, nuts, specials','Sum costs','Budget +20% (Magpie tax)'],
+  phases:['sheets','bolts','sum','budget'],onInit(s){s.complexity=2;s.magpie=false;},onReset(s){s.complexity=2;s.magpie=false;},stage,
+  run(p,s,ui){const n=['sheets','bolts','sum','budget'].indexOf(p)+1;ui.activeLine(n);const t=(s.complexity*8*0.15+s.complexity*8+14)*(s.magpie?1.2:1);ui.setVar('total',t,{display:'$'+t.toFixed(2),flash:true});}
+});
+</script></body></html>

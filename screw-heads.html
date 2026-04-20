@@ -1,0 +1,34 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Screw heads</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+const HEADS=[
+  {n:'socket',d:'hex drive · max torque',c:'#264653'},
+  {n:'pan',d:'generic · cheap',c:'#457B9D'},
+  {n:'button',d:'low-profile · soft look',c:'#40BF4A'},
+  {n:'countersunk',d:'flush · panel finish',c:'#E63946'}
+];
+function stage(s){
+  const h = HEADS[s.idx];
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <rect x="100" y="120" width="340" height="40" fill="#D4A574" stroke="#264653" stroke-width="2"/>
+    <g transform="translate(270,100)">
+      ${s.idx===0?'<rect x="-15" y="-20" width="30" height="20" fill="#264653"/><rect x="-8" y="-15" width="16" height="10" fill="#666"/>':''}
+      ${s.idx===1?'<ellipse cx="0" cy="-5" rx="18" ry="12" fill="#457B9D"/>':''}
+      ${s.idx===2?'<ellipse cx="0" cy="-2" rx="16" ry="6" fill="#40BF4A"/>':''}
+      ${s.idx===3?'<polygon points="-18,0 18,0 10,-14 -10,-14" fill="#E63946"/>':''}
+      <rect x="-3" y="0" width="6" height="30" fill="#264653"/>
+    </g>
+    <text x="270" y="200" text-anchor="middle" font-size="14" font-weight="bold" fill="${h.c}">${h.n}</text>
+    <text x="270" y="222" text-anchor="middle" font-size="11" fill="#264653">${h.d}</text>
+    <text x="270" y="245" text-anchor="middle" font-size="10" fill="#264653">pro: match screw head to Allen key set you own — don\'t buy new keys forever</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🪛 Screw-Head Cheat Sheet',subtitle:'Socket, pan, button, countersunk!',
+  vars:{type:{label:'🔧 type',value:'socket',color:'#FFD700'}},
+  extras:[{kind:'slider',id:'iS',label:'Head (0-3)',min:0,max:3,value:0,step:1,onInput(v,s){s.idx=v;}}],
+  lines:['Socket: hex drive, max torque (robots)','Pan: generic, cheap, Phillips drive','Button: soft look, finger-safe','Countersunk: flush to surface (panels)'],
+  phases:['socket','pan','button','csink'],onInit(s){s.idx=0;},onReset(s){s.idx=0;},stage,
+  run(p,s,ui){const n=['socket','pan','button','csink'].indexOf(p)+1;ui.activeLine(n);ui.setVar('type',HEADS[s.idx].n,{display:HEADS[s.idx].n,flash:true});}
+});
+</script></body></html>

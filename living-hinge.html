@@ -1,0 +1,26 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Living hinge</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const slits = s.slits;
+  const spacing = s.spacing;
+  const valid = slits>5 && slits<40;
+  const bendAngle = valid ? Math.min(180, slits*4) : 0;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(100,130) rotate(${-bendAngle/2})">
+      <rect x="0" y="-20" width="${200/Math.max(1,bendAngle/30+0.3)}" height="40" fill="#B8860B" stroke="#264653" stroke-width="2"/>
+      ${Array.from({length:Math.min(slits,20)},(_,i)=>`<line x1="${10+i*spacing*0.6}" y1="-18" x2="${10+i*spacing*0.6}" y2="18" stroke="#264653" stroke-width="0.5"/>`).join('')}
+    </g>
+    ${s.cat?'<g transform="translate(300,120)"><text font-size="24">🐈</text></g>':''}
+    <text x="270" y="220" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">slits=${slits} · spacing=${spacing}mm · ${valid?'✅ flexes into curl':slits<=5?'⚠️ too few':'💥 disintegrates'}</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🎯 Living Hinge',subtitle:'Straight cuts → curves · the Cat loves to sit here',
+  vars:{bend:{label:'📐 bend',value:0,color:'#FFD700'}},
+  extras:[{kind:'slider',id:'sS',label:'Slit count',min:3,max:50,value:20,step:1,onInput(v,s){s.slits=v;}},{kind:'slider',id:'spS',label:'Spacing mm',min:2,max:10,value:4,step:1,onInput(v,s){s.spacing=v;}},{kind:'toggle',id:'cT',label:'🐈',value:false,onToggle(v,s){s.cat=v;}}],
+  lines:['Cut parallel slits in strip','Each slit adds micro-flex','Many slits → curls into cylinder','Too many → disintegrates'],
+  phases:['slits','flex','curl','check'],onInit(s){s.slits=20;s.spacing=4;s.cat=false;},onReset(s){s.slits=20;s.spacing=4;s.cat=false;},stage,
+  run(p,s,ui){const n=['slits','flex','curl','check'].indexOf(p)+1;ui.activeLine(n);const b=Math.min(180,s.slits*4);ui.setVar('bend',b,{display:b+'°',flash:true});}
+});
+</script></body></html>

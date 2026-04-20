@@ -1,0 +1,26 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Fume extraction</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const frosted = !s.airAssist;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="${s.airAssist?'#F4E8CB':'#C8B8A0'}"/>
+    <rect x="60" y="130" width="420" height="40" fill="#B8860B"/>
+    <g transform="translate(270,100)">
+      <rect x="-3" y="0" width="6" height="30" fill="#FF6B35"/>
+      ${s.airAssist?'<path d="M -30 -10 L 0 30 M 30 -10 L 0 30" fill="none" stroke="#87CEEB" stroke-width="2"/>':''}
+    </g>
+    ${!s.extract?Array.from({length:8},(_,i)=>`<ellipse cx="${100+i*50}" cy="${100-i*5}" rx="12" ry="8" fill="#888" opacity="${0.5-i*0.05}"/>`).join(''):'<rect x="440" y="60" width="40" height="100" fill="#2B2B2B"/><text x="460" y="110" text-anchor="middle" font-size="10" fill="#FFD700" font-weight="bold">→ out</text>'}
+    ${s.power100&&!s.airAssist?'<text x="300" y="110" font-size="20">🔥</text>':''}
+    <text x="270" y="225" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">${s.airAssist?'✅ 5–10 psi for wood · 20+ for acrylic':'⚠️ no air → smoke frosts edges'}</text>
+    <text x="270" y="245" text-anchor="middle" font-size="10" fill="${s.extract?'#40BF4A':'#E63946'}">${s.extract?'✅ fume extraction on':'😷 no extraction — cough emoji'}</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🌫️ Fume Extraction & Fire',subtitle:'Air assist + fume extract = safe cuts',
+  vars:{safe:{label:'🛡️ safe',value:'no',color:'#40BF4A'}},
+  extras:[{kind:'toggle',id:'aT',label:'💨 Air assist',value:false,onToggle(v,s){s.airAssist=v;}},{kind:'toggle',id:'eT',label:'🌬️ Fume extract',value:false,onToggle(v,s){s.extract=v;}},{kind:'toggle',id:'pT',label:'🔥 Full power acrylic',value:false,onToggle(v,s){s.power100=v;}}],
+  lines:['Air assist blows smoke off cut','Fume extract pulls through exhaust','Without both → edges frost + fire risk','Acrylic can flare — stay present!'],
+  phases:['air','extract','risk','present'],onInit(s){s.airAssist=false;s.extract=false;s.power100=false;},onReset(s){s.airAssist=false;s.extract=false;s.power100=false;},stage,
+  run(p,s,ui){const n=['air','extract','risk','present'].indexOf(p)+1;ui.activeLine(n);ui.setVar('safe',s.airAssist&&s.extract?'YES':'no',{display:s.airAssist&&s.extract?'YES':'no',flash:true});}
+});
+</script></body></html>

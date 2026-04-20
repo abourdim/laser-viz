@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Standoff gallery</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+const MATS={nylon:{w:1,c:'#40BF4A'},brass:{w:3,c:'#FFD700'},aluminum:{w:2,c:'#A8DADC'}};
+function stage(s){
+  const m = MATS[s.mat];
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <rect x="80" y="60" width="380" height="10" fill="#264653"/>
+    <rect x="80" y="${70+s.len}" width="380" height="10" fill="#264653"/>
+    ${[110,220,330,440].map(x=>`<rect x="${x}" y="70" width="6" height="${s.len}" fill="${m.c}" stroke="#264653" stroke-width="1"/>`).join('')}
+    ${s.magpie?'<g transform="translate(350,100)"><text font-size="16">🐦</text></g>':''}
+    <text x="270" y="230" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">${s.mat} standoffs · ${s.len}mm · weight factor: ${m.w}×</text>
+    <text x="270" y="248" text-anchor="middle" font-size="10" fill="#264653">nylon=weight · brass=heat · aluminum=both · 🐦 Magpie hoards spares</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🔌 Standoff Gallery',subtitle:'PCB on stilts · Magpie hoards them!',
+  vars:{mat:{label:'🔧 material',value:'nylon',color:'#FFD700'}},
+  extras:[{kind:'slider',id:'lS',label:'Length mm',min:5,max:30,value:15,step:5,onInput(v,s){s.len=v;}},{kind:'slider',id:'mS',label:'Material (0=nylon 1=brass 2=Al)',min:0,max:2,value:0,step:1,onInput(v,s){s.mat=['nylon','brass','aluminum'][v];}},{kind:'toggle',id:'gT',label:'🐦 Magpie',value:false,onToggle(v,s){s.magpie=v;}}],
+  lines:['Choose length based on board spacing','Choose material for weight vs heat','Thread M3 through top and bottom','Board floats above chassis'],
+  phases:['choose','material','thread','float'],onInit(s){s.len=15;s.mat='nylon';s.magpie=false;},onReset(s){s.len=15;s.mat='nylon';s.magpie=false;},stage,
+  run(p,s,ui){const n=['choose','material','thread','float'].indexOf(p)+1;ui.activeLine(n);ui.setVar('mat',s.mat,{display:s.mat,flash:true});}
+});
+</script></body></html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Char wipe</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  const clean = s.wiped;
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <rect x="100" y="80" width="340" height="100" fill="${clean?'#D4A574':'#8B5A2B'}" stroke="#264653" stroke-width="2"/>
+    ${!clean?Array.from({length:60},(_,i)=>`<circle cx="${100+Math.random()*340}" cy="${80+Math.random()*100}" r="${1+Math.random()*2}" fill="#2B2B2B" opacity="0.6"/>`).join(''):''}
+    ${clean?'<g transform="translate(450,110)"><text font-size="32">✨</text></g>':'<g transform="translate(450,110)"><text font-size="32">💨</text></g>'}
+    ${s.cat?'<g transform="translate(270,120)"><text font-size="26">🐈</text></g>':''}
+    <text x="270" y="215" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">${clean?'✨ isopropyl + microfiber = show-ready in 30s':'😷 MDF char on fingers everywhere'}</text>
+    <text x="270" y="240" text-anchor="middle" font-size="10" fill="#264653">🐈 the Cat sits on freshly-cleaned panels</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🧼 Rub-Off Char on MDF',subtitle:'Alcohol wipe = show-ready!',
+  vars:{clean:{label:'✨ clean',value:'no',color:'#40BF4A'}},
+  extras:[{kind:'toggle',id:'wT',label:'🧼 Wipe with alcohol',value:false,onToggle(v,s){s.wiped=v;}},{kind:'toggle',id:'cT',label:'🐈 Cat',value:false,onToggle(v,s){s.cat=v;}}],
+  lines:['Fresh-cut MDF edges are sooty','Char transfers to fingers','Isopropyl + microfiber dissolves char','Parts now show-ready'],
+  phases:['fresh','transfer','wipe','ready'],onInit(s){s.wiped=false;s.cat=false;},onReset(s){s.wiped=false;s.cat=false;},stage,
+  run(p,s,ui){const n=['fresh','transfer','wipe','ready'].indexOf(p)+1;ui.activeLine(n);ui.setVar('clean',s.wiped?'YES':'no',{display:s.wiped?'YES':'no',flash:true});}
+});
+</script></body></html>

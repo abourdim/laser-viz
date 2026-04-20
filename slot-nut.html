@@ -1,0 +1,29 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Slot & captured nut</title><link rel="stylesheet" href="maker-viz.css"></head><body>
+<a class="mv-nav" href="index.html">← Back</a><div id="app"></div>
+<script src="maker-viz.js"></script><script>
+function stage(s){
+  return `<svg viewBox="0 0 540 260">
+    <rect width="540" height="260" fill="#F4E8CB"/>
+    <g transform="translate(80,60)">
+      <rect width="200" height="140" fill="#B8860B" stroke="#264653" stroke-width="2"/>
+      <rect x="80" y="40" width="30" height="30" fill="#F4E8CB" stroke="#264653"/>
+      <polygon points="${s.nut?'85,45 105,45 108,55 105,65 85,65 82,55':'85,45 105,45 108,55 105,65 85,65 82,55'}" fill="${s.nut?'#888':'#F4E8CB'}" stroke="#264653" stroke-width="1"/>
+      <text x="${s.magpie?60:95}" y="${s.magpie?30:60}" font-size="14">${s.magpie?'🐦':''}</text>
+    </g>
+    <g transform="translate(290,50)">
+      <rect width="140" height="30" fill="#D4A574" stroke="#264653" stroke-width="2"/>
+      <rect x="0" y="30" width="30" height="120" fill="#D4A574" stroke="#264653" stroke-width="2"/>
+    </g>
+    ${s.bolt?`<line x1="290" y1="115" x2="200" y2="115" stroke="#E63946" stroke-width="3"/>`:''}
+    <text x="270" y="225" text-anchor="middle" font-size="12" font-weight="bold" fill="#264653">🔗 THE robot chassis joint · slot + M3 nut + bolt from outside</text>
+    <text x="270" y="245" text-anchor="middle" font-size="10" fill="#264653">pro: 0.5mm bump in pocket keeps nut from falling out during shipping</text>
+  </svg>`;
+}
+MakerViz.create({mount:'#app',title:'🔗 Slot + Captured Nut',subtitle:'The robot chassis workhorse!',
+  vars:{rigid:{label:'🔒 rigid',value:'no',color:'#40BF4A'}},
+  extras:[{kind:'toggle',id:'nT',label:'Drop nut',value:false,onToggle(v,s){s.nut=v;}},{kind:'toggle',id:'bT',label:'Thread bolt',value:false,onToggle(v,s){s.bolt=v;}},{kind:'toggle',id:'mT',label:'🐦 Magpie',value:false,onToggle(v,s){s.magpie=v;}}],
+  lines:['Vertical panel has slot','Nut drops into pocket','Horizontal panel aligns','Bolt threads from outside → rigid 90°'],
+  phases:['slot','drop','align','thread'],onInit(s){s.nut=false;s.bolt=false;s.magpie=false;},onReset(s){s.nut=false;s.bolt=false;s.magpie=false;},stage,
+  run(p,s,ui){const n=['slot','drop','align','thread'].indexOf(p)+1;ui.activeLine(n);ui.setVar('rigid',s.nut&&s.bolt?'YES':'no',{display:s.nut&&s.bolt?'YES':'no',flash:true});}
+});
+</script></body></html>
